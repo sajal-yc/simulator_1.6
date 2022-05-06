@@ -1,6 +1,8 @@
-# Yo Charge Point Simulator
+# Charge Point Simulator
 
 This simulator is created to simulate a charging point and test Charge Point and Central System Integration.
+
+![Alt text](./screenshot.png?raw=true "CP Simulator")
 
 ## Tools
 
