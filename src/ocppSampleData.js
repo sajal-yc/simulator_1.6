@@ -152,4 +152,7 @@ export const cpOperations = {
   remoteStopTransactionConf: (id, data) => {
     return [3, id, { status: data.status }];
   },
+  changeConfigurationConf: (id, data) => {
+    return [3, id, { status: data.status }];
+  },
 };

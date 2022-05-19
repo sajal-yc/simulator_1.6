@@ -58,6 +58,13 @@ import { add_styles } from 'svelte/internal';
 
                 <label for="HeartbeatInterval">HeartBeatInterval (Seconds)</label>
                 <input min="1"  type="number" bind:value={$cpConfigs.HeartbeatInterval} on:input={handleInputChange} name="HeartbeatInterval" />
+
+                <label for="MeterValueSampleInterval">MeterValueSampleInterval (Seconds)</label>
+                <input min="1"  type="number" bind:value={$cpConfigs.MeterValueSampleInterval} on:input={handleInputChange} name="MeterValueSampleInterval" />
+
+                <label for="ConnectionTimeOut">ConnectionTimeOut (Seconds)</label>
+                <input min="1" max="4"  type="number" bind:value={$cpConfigs.ConnectionTimeOut} on:input={handleInputChange} name="ConnectionTimeOut" />
+
              </form>
 		</Modal>
 	{/if}
