@@ -3,6 +3,7 @@
 	import MdSettings from 'svelte-icons/md/MdSettings.svelte'
 	import { onMount } from 'svelte';
 	import FaviconNotification from 'favicon-notification'
+	import Switch from "svelte-switch";
 
 	import {validateMessage} from "./ocppMsgValidator";
 	import {cpOperations} from './ocppSampleData.js';
@@ -11,7 +12,7 @@
 	import MdEdit from 'svelte-icons/md/MdEdit.svelte'
 
 	import ChargerSettingsModal from './ChargerSettingsModal.svelte'
-	import {dashboardImageBase64} from './constants'
+	import {dashboardImageBase64, supportedConfigurations} from './constants'
 	import {Timer} from './utils.js'
 	import ConnectorStatuses from './ConnectorStatuses.svelte'
 	import LogsDisplay from './LogsDisplay.svelte'
@@ -114,8 +115,8 @@
 		return cpOperations.heartbeat(data);
 	}
 	const getBootPayload = (data) => {
-		const { chargePointModel, chargePointVendor, chargeBoxSerialNumber} = cpInfoData;
-		const additionalData = {chargePointModel, chargePointVendor, chargeBoxSerialNumber };
+		const { chargePointModel, chargePointVendor} = cpInfoData;
+		const additionalData = {chargePointModel, chargePointVendor, chargeBoxSerialNumber: `${chargerPrefixText}${chargerName}` };
 		return cpOperations.bootNotification({...data, ...additionalData});
 	}
 	const getAuthPayload = (data) => {
@@ -158,6 +159,18 @@
 		 const message = [4, id, "InternalError", "", {}]
 		 sendMsg(message)
 	}
+	const updateConnectorStateAndSendStatus = (data) => {
+		console.log("Asfs",{data})
+		connectorsState.update(connectors => {
+			const connector = connectors.find(connector => {
+				return connector.id === data.connectorId;
+			});
+			connector.status = data.status;
+			return connectors;
+		});
+
+		sendStatusNotifRequest(data)
+	}
 
 	function handleSubmit() {
 		if(isWsConencted){
@@ -179,7 +192,6 @@
 			socket.addEventListener('close', function (event) {
 				isWsConencted = false
 				FaviconNotification.remove();
-				console.log({event})
 				if(event.code === 1006){
 					log({
 						type: "error",
@@ -236,6 +248,48 @@
 			heartBeatInterval.function.reset(newInterval);
 	}
 
+	const handleEvConnectedAfterTxStart = (connectorId, txId) => {
+
+		// Step 1 Post Preparing and Pre Charging Status
+		const preChargingStatuses = ["SuspendedEV", "SuspendedEVSE"];
+		const randomPreChargingStatus = preChargingStatuses[Math.floor(Math.random() * preChargingStatuses.length)];
+		const statusData = {
+			connectorId: connectorId,
+			status: randomPreChargingStatus,
+		}
+
+		console.log("working")
+		updateConnectorStateAndSendStatus(statusData);
+		console.log("working2")
+
+
+		// Step 3 Final Charging Status
+		updateConnectorStateAndSendStatus({
+			connectorId: connectorId,
+			status: "Charging",
+		})
+		
+		// Step 4 Start Sending Meter Values
+		const activeTx = activeTransactionsData.find(activeTx => {
+			return activeTx.id === txId;
+		});
+
+		const meterValuesTimer = new Timer(() => {
+					const incrementalKwhValue = Math.abs(new Date().getTime() - activeTx.startTime) / 1000;
+					sendMeterValuesRequest({
+						connectorId,
+						kwh: incrementalKwhValue,
+						transactionId: txId
+					})
+			}, cpConfigsData.MeterValueSampleInterval * 1000);
+		meterValuesTimer.start();
+		intervalFunctions.push({
+			id: `meterValues-${txId}`,
+			function: meterValuesTimer
+		})
+	}
+
+
 	const handleMsgFromCentralSystem = (msg, receviedMsgLogData) => {
 		
 		try {
@@ -258,8 +312,9 @@
 					const replyToId = receivedMsg[1];
 					const receivedMsgName = receivedMsg[2];
 					const receivedMsgPayload = receivedMsg[3];
-
+					
 					if(receivedMsgName === 'RemoteStartTransaction'){
+						
 						const connectorId = receivedMsgPayload.connectorId || 1;
 
 						
@@ -292,38 +347,34 @@
 						sendMsg(cpOperations.remoteStopTransactionConf(replyToId, {status: activeTranaction ? "Accepted" : "Rejected"}))
 
 						if(activeTranaction){
-							// Step 1 Remove tx entry from activeTxs
-							const transcation = activeTransactionsData.find(transaction => transaction.id === txId);
-							activeTransactions.update(value => {
-								const newValue = value.filter(tx => tx.id !== txId);
-								return newValue;
-							})
-
-							// Step 2 stop sending meterValues 
-							const meterValuesIntervalFunc = intervalFunctions.find(intervalFunc => intervalFunc.id === `meterValues-${txId}`);
-							meterValuesIntervalFunc.function.stop();
-
-
-							// Step 3 send stopTransaction call
-							const meterStop = 0;
-							const idTag = receivedMsgPayload.idTag;
-							const reason = "remote";
-							sendStopTxRequest({meterStop, idTag, txId, reason});
-
-							// Step 4 change connector status to finishing
-							connectorsState.update(connectors => {
-								const connector = connectors.find(connector => {
-									return connector.id === transcation.connectorId;
-								});
-								connector.status = "Finishing";
-								return connectors;
-							});
-							sendStatusNotifRequest({
-								connectorId: transcation.connectorId,
-								status: "Finishing",
-							})
-	
+							handleTxStop(txId, 'Remote');
 						}
+					}
+
+					if(receivedMsgName === 'ChangeConfiguration'){
+
+						const configName = receivedMsgPayload.key;
+						
+						if(!supportedConfigurations.includes(configName)){
+							sendMsg(cpOperations.changeConfigurationConf(replyToId, {status: "NotSupported"}))
+							return;
+						}
+
+						if(supportedConfigurations.includes(configName)){
+							if(configName === 'NumberOfConnectors'){
+								sendMsg(cpOperations.changeConfigurationConf(replyToId, {status: "Rejected"}))
+								return;
+							}
+
+							const configValue = receivedMsgPayload.value;
+							cpConfigs.update(config => {
+								config[configName] = configValue;
+								return config;
+							})
+							
+							sendMsg(cpOperations.changeConfigurationConf(replyToId, {status: "Accepted"}))
+						}
+							
 					}
 				}else{
 					receviedMsgLogData.errorMsg = errorMsg;
@@ -392,53 +443,13 @@
 							const txId = receivedMsgPayload.transactionId;
 							if(status === "Accepted"){
 								// Step 1 Preparing status
-								connectorsState.update(connectors => {
-									const connector = connectors.find(connector => {
-										return connector.id === connectorId;
-									});
-									connector.status = "Preparing";
-									return connectors;
-								});
-
-								sendStatusNotifRequest({
+								updateConnectorStateAndSendStatus({
 									connectorId: connectorId,
 									status: "Preparing",
 								})
+								console.log("cpInfoData.isEVConnected", cpInfoData.isEVConnected)
 
-
-								// Step 1 Post Preparing and Pre Charging Status
-								const preChargingStatuses = ["SuspendedEV", "SuspendedEVSE"];
-								const randomPreChargingStatus = preChargingStatuses[Math.floor(Math.random() * preChargingStatuses.length)];
-
-								connectorsState.update(connectors => {
-									const connector = connectors.find(connector => {
-										return connector.id === connectorId;
-									});
-									connector.status = randomPreChargingStatus;
-									return connectors;
-								});
-
-								sendStatusNotifRequest({
-									connectorId: connectorId,
-									status: randomPreChargingStatus,
-								})
-
-
-								// Step 3 Final Charging Status
-								connectorsState.update(connectors => {
-									const connector = connectors.find(connector => {
-										return connector.id === connectorId;
-									});
-									connector.status = "Charging";
-									return connectors;
-								});
-
-								sendStatusNotifRequest({
-									connectorId: connectorId,
-									status: "Charging",
-								})
-
-								// Step 4 Create Tx Entry
+								// Step 2 Create tx entry
 								activeTransactions.update(value => {
 									const data = {
 										connectorId: connectorId,
@@ -448,24 +459,17 @@
 									return [...value, data]
 								})
 								
-								// Step 5 Start Sending Meter Values
-								const activeTx = activeTransactionsData.find(activeTx => {
-									return activeTx.id === txId;
-								});
-
-								const meterValuesTimer = new Timer(() => {
-										    const incrementalKwhValue = Math.abs(new Date().getTime() - activeTx.startTime) / 1000;
-											sendMeterValuesRequest({
-												connectorId,
-												kwh: incrementalKwhValue,
-												transactionId: txId
-											})
-									}, cpConfigsData.MeterValueSampleInterval * 1000);
-								meterValuesTimer.start();
-								intervalFunctions.push({
-									id: `meterValues-${txId}`,
-									function: meterValuesTimer
-								})
+								if(cpInfoData.isEVConnected){
+									handleEvConnectedAfterTxStart(connectorId, txId);
+								}else{
+									const evConnectionTimer = new setTimeout(() => {
+										handleEvConnectTimeout();
+									}, cpConfigsData.ConnectionTimeOut * 1000);
+									intervalFunctions.push({
+										id: "connectionTimeOut",
+										function: evConnectionTimer
+									})
+								}
 							}
 						}
 						if(originMessageName === 'StopTransaction'){
@@ -517,7 +521,13 @@
 	}
 
 	const clearIntervalFunctions = () => {
-		intervalFunctions.forEach(intervalObj => intervalObj.function.stop())
+		intervalFunctions.forEach(intervalObj => {
+			try{
+				intervalObj.function.stop()
+			}catch(error){
+			 clearTimeout(intervalObj.function)
+			}
+		})
 	}
 
 	$: {
@@ -558,6 +568,96 @@
 
 	const handleChargerNameChange = () => {
 		localStorage.setItem('chargerName', chargerName);
+	}
+
+	const startConnectionTimeOut = (connectorId) => {
+		const connectionTimeOut = setTimeout(() => {
+			updateConnectorStateAndSendStatus({
+					connectorId,
+					status: "Available",
+				})	
+		}, cpConfigsData.ConnectionTimeOut * 1000);
+		intervalFunctions.push({
+			id: "connectionTimeOut",
+			function: connectionTimeOut
+		})	
+	}
+
+	const clearConnectionTimeOut = () => {
+		const connectionTimeOut =  intervalFunctions.find(intervalFunc => intervalFunc.id === "connectionTimeOut");
+		clearTimeout(connectionTimeOut?.function);
+	}
+
+
+	const handleTxStop = (txData, reason) => {
+		const {id: txId} = txData;
+		// Step 1 Remove tx entry from activeTxs
+		const transcation = activeTransactionsData.find(transaction => transaction.id === txId);
+		activeTransactions.update(value => {
+			const newValue = value.filter(tx => tx.id !== txId);
+			return newValue;
+		})
+
+		// Step 2 stop sending meterValues 
+		const meterValuesIntervalFunc = intervalFunctions.find(intervalFunc => intervalFunc.id === `meterValues-${txId}`);
+		meterValuesIntervalFunc.function.stop();
+
+
+		// Step 3 send stopTransaction call
+		const meterStop = 0;
+		sendStopTxRequest({meterStop, txId, reason});
+
+		// Step 4 change connector status to finishing
+		updateConnectorStateAndSendStatus({
+			connectorId: transcation.connectorId,
+			status: "Finishing",
+		})
+	}
+
+
+	const handleEVConnectionSwitch = (_event, connectorId = 1) => {
+		if(cpInfoData.isEVConnected){
+			const connector = connectorsStateData.find(connector => {
+				return connector.id === connectorId
+			});
+
+			console.log("handleEVConnectionSwitch", {connectorId, connector})
+
+			if(!connector){
+				return;
+			}
+
+			if(connector.status !== "Preparing"){
+				updateConnectorStateAndSendStatus({
+					connectorId,
+					status: "Preparing",
+				})	
+			}
+			const activeTx = activeTransactionsData.find(tx => {
+				return tx.connectorId === connectorId
+			});
+
+			console.log("handleEVConnectionSwitch2", activeTx)
+
+			if(activeTx){
+				handleEvConnectedAfterTxStart(connectorId, activeTx.id);
+				clearConnectionTimeOut();
+				return;
+			}
+			startConnectionTimeOut(connectorId);
+		} else{
+			clearConnectionTimeOut();
+			updateConnectorStateAndSendStatus({
+				connectorId,
+				status: "Available",
+			})
+			const activeTx = activeTransactionsData.find(tx => {
+				return tx.connectorId === connectorId
+			});
+			if(activeTx){
+				handleTxStop(activeTx, "EVDisconnected")
+			}
+		}
 	}
 
 	$: wsChargerUrl = `${wsUrl}/${chargerPrefixText}${chargerName}`;
@@ -607,6 +707,11 @@
 		</div>
 	</section>
 	<sidebar class="ws-actions-sidebar">
+		<div class="ev-connect-switch">
+			<div>EV Connected (CON 1)</div>
+			<Switch on:change={handleEVConnectionSwitch} bind:checked={$cpInfo.isEVConnected} onColor="#215ef4"/>
+		</div>
+	
 		<div class="payload-list-wrapper">
 			<div class="payload-item">
 				<div class="payload-item-title">StartTransaction</div>
@@ -903,6 +1008,12 @@
 		border-radius: 5px;
 	}
 
+	.ev-connect-switch{
+		display: flex; 
+		justify-content: space-between;
+		align-items: center;
+		 margin-bottom: 20px
+	}
 
 
 

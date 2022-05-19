@@ -26,6 +26,7 @@
     "ocpp-standard-schema": "^2.0.0",
     "sirv-cli": "^2.0.0",
     "socket.io-client": "^4.4.1",
-    "svelte-icons": "^2.1.0"
+    "svelte-icons": "^2.1.0",
+    "svelte-switch": "0.0.5"
   }
 }

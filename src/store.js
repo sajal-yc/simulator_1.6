@@ -4,10 +4,7 @@ export const cpSettingsModalVisible = writable(false);
 export const logs = writable([]);
 
 export const defaultCpConfigs = {
-  AllowOfflineTxForUnknownId: true,
-  AuthorizationCacheEnabled: false,
-  AuthorizeRemoteTxRequests: true,
-  ConnectionTimeOut: 300,
+  ConnectionTimeOut: 20,
   HeartbeatInterval: 60,
   MeterValueSampleInterval: 10,
   NumberOfConnectors: 1,
@@ -17,7 +14,9 @@ export const defaultCpInfo = {
   chargePointModel: "CPSimulator-1.0",
   chargePointVendor: "CpSimulator",
   chargeBoxSerialNumber: "SIMULATOR0001",
+  isEVConnected: true,
 };
+
 
 export const cpInfo = writable(defaultCpInfo);
 

@@ -35,6 +35,9 @@ export const validateMessage = (schemaName, json) => {
     case "MeterValuesRequest":
       schema = Ocpp16Schemas.MeterValuesRequest;
       break;
+    case "ChangeConfigurationRequest":
+      schema = Ocpp16Schemas.ChangeConfigurationRequest;
+      break;
     default:
       console.error("Unknown schema name: " + schemaName);
   }
