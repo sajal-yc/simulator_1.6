@@ -14,7 +14,6 @@ export const defaultCpInfo = {
   chargePointModel: "CPSimulator-1.0",
   chargePointVendor: "CpSimulator",
   chargeBoxSerialNumber: "SIMULATOR0001",
-  isEVConnected: true,
 };
 
 
@@ -30,6 +29,7 @@ export const connectorsState = writable([
   {
     status: "Available",
     id: 1,
+    isEVConnected: false,
   },
 ]);
 

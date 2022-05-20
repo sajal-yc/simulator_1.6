@@ -346,9 +346,6 @@ var app = (function () {
     function add_render_callback(fn) {
         render_callbacks.push(fn);
     }
-    function add_flush_callback(fn) {
-        flush_callbacks.push(fn);
-    }
     // flush() calls callbacks in this order:
     // 1. All beforeUpdate callbacks, in order: parents before children
     // 2. All bind:this callbacks, in reverse order: children before parents.
@@ -714,14 +711,6 @@ var app = (function () {
     function add_styles(style_object) {
         const styles = style_object_to_string(style_object);
         return styles ? ` style="${styles}"` : '';
-    }
-
-    function bind(component, name, callback) {
-        const index = component.$$.props[name];
-        if (index !== undefined) {
-            component.$$.bound[index] = callback;
-            callback(component.$$.ctx[index]);
-        }
     }
     function create_component(block) {
         block && block.c();
@@ -26338,7 +26327,6 @@ var app = (function () {
       chargePointModel: "CPSimulator-1.0",
       chargePointVendor: "CpSimulator",
       chargeBoxSerialNumber: "SIMULATOR0001",
-      isEVConnected: true,
     };
 
 
@@ -26354,6 +26342,7 @@ var app = (function () {
       {
         status: "Available",
         id: 1,
+        isEVConnected: false,
       },
     ]);
 
@@ -30482,7 +30471,7 @@ var app = (function () {
     const { Object: Object_1, console: console_1 } = globals;
     const file = "src/App.svelte";
 
-    // (692:3) {#if isWsConencted || logs.length}
+    // (712:3) {#if isWsConencted || logs.length}
     function create_if_block_2(ctx) {
     	let logsdisplay;
     	let current;
@@ -30523,14 +30512,14 @@ var app = (function () {
     		block,
     		id: create_if_block_2.name,
     		type: "if",
-    		source: "(692:3) {#if isWsConencted || logs.length}",
+    		source: "(712:3) {#if isWsConencted || logs.length}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (696:3) {#if !isWsConencted && !logs.length }
+    // (716:3) {#if !isWsConencted && !logs.length }
     function create_if_block(ctx) {
     	let div;
     	let img;
@@ -30564,14 +30553,14 @@ var app = (function () {
     			attr_dev(img, "alt", "background image");
     			set_style(img, "max-width", "300px");
     			attr_dev(img, "class", "svelte-7ooq27");
-    			add_location(img, file, 697, 5, 19057);
+    			add_location(img, file, 717, 5, 19371);
     			attr_dev(br, "class", "svelte-7ooq27");
-    			add_location(br, file, 697, 88, 19140);
+    			add_location(br, file, 717, 88, 19454);
     			set_style(h1, "margin-bottom", "5px");
     			attr_dev(h1, "class", "svelte-7ooq27");
-    			add_location(h1, file, 698, 5, 19151);
+    			add_location(h1, file, 718, 5, 19465);
     			attr_dev(div, "class", "dashboard-welcome-screen svelte-7ooq27");
-    			add_location(div, file, 696, 4, 19013);
+    			add_location(div, file, 716, 4, 19327);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30606,14 +30595,14 @@ var app = (function () {
     		block,
     		id: create_if_block.name,
     		type: "if",
-    		source: "(696:3) {#if !isWsConencted && !logs.length }",
+    		source: "(716:3) {#if !isWsConencted && !logs.length }",
     		ctx
     	});
 
     	return block;
     }
 
-    // (702:5) {:else}
+    // (722:5) {:else}
     function create_else_block(ctx) {
     	let div;
 
@@ -30623,7 +30612,7 @@ var app = (function () {
     			div.textContent = "Enter central system websocket url.";
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-7ooq27");
-    			add_location(div, file, 702, 6, 19290);
+    			add_location(div, file, 722, 6, 19604);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30638,14 +30627,14 @@ var app = (function () {
     		block,
     		id: create_else_block.name,
     		type: "else",
-    		source: "(702:5) {:else}",
+    		source: "(722:5) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (700:5) {#if wsUrl}
+    // (720:5) {#if wsUrl}
     function create_if_block_1(ctx) {
     	let div;
     	let t;
@@ -30653,17 +30642,17 @@ var app = (function () {
     	const block = {
     		c: function create() {
     			div = element("div");
-    			t = text(/*wsChargerUrl*/ ctx[5]);
+    			t = text(/*wsChargerUrl*/ ctx[6]);
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-7ooq27");
-    			add_location(div, file, 700, 6, 19223);
+    			add_location(div, file, 720, 6, 19537);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
     			append_dev(div, t);
     		},
     		p: function update(ctx, dirty) {
-    			if (dirty[0] & /*wsChargerUrl*/ 32) set_data_dev(t, /*wsChargerUrl*/ ctx[5]);
+    			if (dirty[0] & /*wsChargerUrl*/ 64) set_data_dev(t, /*wsChargerUrl*/ ctx[6]);
     		},
     		d: function destroy(detaching) {
     			if (detaching) detach_dev(div);
@@ -30674,7 +30663,7 @@ var app = (function () {
     		block,
     		id: create_if_block_1.name,
     		type: "if",
-    		source: "(700:5) {#if wsUrl}",
+    		source: "(720:5) {#if wsUrl}",
     		ctx
     	});
 
@@ -30715,7 +30704,6 @@ var app = (function () {
     	let div3;
     	let t14;
     	let switch_1;
-    	let updating_checked;
     	let t15;
     	let div26;
     	let div7;
@@ -30819,18 +30807,14 @@ var app = (function () {
     	let if_block0 = (/*isWsConencted*/ ctx[2] || /*logs*/ ctx[4].length) && create_if_block_2(ctx);
     	let if_block1 = !/*isWsConencted*/ ctx[2] && !/*logs*/ ctx[4].length && create_if_block(ctx);
 
-    	function switch_1_checked_binding(value) {
-    		/*switch_1_checked_binding*/ ctx[31](value);
-    	}
+    	switch_1 = new Switch({
+    			props: {
+    				checked: /*connector1State*/ ctx[5].isEVConnected,
+    				onColor: "#215ef4"
+    			},
+    			$$inline: true
+    		});
 
-    	let switch_1_props = { onColor: "#215ef4" };
-
-    	if (/*$cpInfo*/ ctx[6].isEVConnected !== void 0) {
-    		switch_1_props.checked = /*$cpInfo*/ ctx[6].isEVConnected;
-    	}
-
-    	switch_1 = new Switch({ props: switch_1_props, $$inline: true });
-    	binding_callbacks.push(() => bind(switch_1, 'checked', switch_1_checked_binding));
     	switch_1.$on("change", /*handleEVConnectionSwitch*/ ctx[27]);
     	mdsend0 = new MdSend({ $$inline: true });
     	mdedit0 = new MdEdit({ $$inline: true });
@@ -30971,134 +30955,134 @@ var app = (function () {
     			attr_dev(input0, "placeholder", "ws://<endpoint>:<port>");
     			input0.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input0, "class", "svelte-7ooq27");
-    			add_location(input0, file, 676, 4, 18251);
+    			add_location(input0, file, 696, 4, 18565);
     			set_style(span, "color", "#fff");
     			set_style(span, "margin-right", "3px");
     			attr_dev(span, "class", "svelte-7ooq27");
-    			add_location(span, file, 677, 4, 18373);
+    			add_location(span, file, 697, 4, 18687);
     			set_style(input1, "flex", "0 auto");
     			attr_dev(input1, "placeholder", "00001");
     			input1.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input1, "class", "svelte-7ooq27");
-    			add_location(input1, file, 678, 4, 18449);
+    			add_location(input1, file, 698, 4, 18763);
     			attr_dev(button0, "class", "btn-primary svelte-7ooq27");
-    			add_location(button0, file, 679, 4, 18587);
+    			add_location(button0, file, 699, 4, 18901);
     			attr_dev(form, "class", "ws-link-bar svelte-7ooq27");
-    			add_location(form, file, 675, 3, 18180);
+    			add_location(form, file, 695, 3, 18494);
     			attr_dev(div0, "class", "header-left svelte-7ooq27");
-    			add_location(div0, file, 674, 2, 18151);
+    			add_location(div0, file, 694, 2, 18465);
     			attr_dev(button1, "class", "icon no-btn-style svelte-7ooq27");
-    			add_location(button1, file, 684, 3, 18737);
+    			add_location(button1, file, 704, 3, 19051);
     			attr_dev(div1, "class", "header-right svelte-7ooq27");
-    			add_location(div1, file, 682, 2, 18682);
+    			add_location(div1, file, 702, 2, 18996);
     			attr_dev(header, "class", "svelte-7ooq27");
-    			add_location(header, file, 673, 1, 18140);
+    			add_location(header, file, 693, 1, 18454);
     			attr_dev(div2, "class", "content-wrapper svelte-7ooq27");
-    			add_location(div2, file, 690, 2, 18858);
+    			add_location(div2, file, 710, 2, 19172);
     			attr_dev(section, "class", "svelte-7ooq27");
-    			add_location(section, file, 689, 1, 18846);
+    			add_location(section, file, 709, 1, 19160);
     			attr_dev(div3, "class", "svelte-7ooq27");
-    			add_location(div3, file, 710, 3, 19486);
+    			add_location(div3, file, 730, 3, 19800);
     			attr_dev(div4, "class", "ev-connect-switch svelte-7ooq27");
-    			add_location(div4, file, 709, 2, 19451);
+    			add_location(div4, file, 729, 2, 19765);
     			attr_dev(div5, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div5, file, 716, 4, 19705);
+    			add_location(div5, file, 736, 4, 20022);
     			button2.disabled = button2_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button2, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button2, file, 718, 5, 19804);
+    			add_location(button2, file, 738, 5, 20121);
     			button3.disabled = button3_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button3, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button3, file, 719, 5, 19933);
+    			add_location(button3, file, 739, 5, 20250);
     			attr_dev(div6, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div6, file, 717, 4, 19764);
+    			add_location(div6, file, 737, 4, 20081);
     			attr_dev(div7, "class", "payload-item svelte-7ooq27");
-    			add_location(div7, file, 715, 3, 19674);
+    			add_location(div7, file, 735, 3, 19991);
     			attr_dev(div8, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div8, file, 723, 4, 20140);
+    			add_location(div8, file, 743, 4, 20457);
     			button4.disabled = button4_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button4, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button4, file, 725, 5, 20234);
+    			add_location(button4, file, 745, 5, 20551);
     			button5.disabled = button5_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button5, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button5, file, 726, 5, 20367);
+    			add_location(button5, file, 746, 5, 20684);
     			attr_dev(div9, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div9, file, 724, 4, 20194);
+    			add_location(div9, file, 744, 4, 20511);
     			attr_dev(div10, "class", "payload-item svelte-7ooq27");
-    			add_location(div10, file, 722, 3, 20109);
+    			add_location(div10, file, 742, 3, 20426);
     			attr_dev(div11, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div11, file, 730, 4, 20578);
+    			add_location(div11, file, 750, 4, 20895);
     			button6.disabled = button6_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button6, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button6, file, 732, 5, 20676);
+    			add_location(button6, file, 752, 5, 20993);
     			button7.disabled = button7_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button7, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button7, file, 733, 5, 20804);
+    			add_location(button7, file, 753, 5, 21121);
     			attr_dev(div12, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div12, file, 731, 4, 20636);
+    			add_location(div12, file, 751, 4, 20953);
     			attr_dev(div13, "class", "payload-item svelte-7ooq27");
-    			add_location(div13, file, 729, 3, 20547);
+    			add_location(div13, file, 749, 3, 20864);
     			attr_dev(div14, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div14, file, 737, 4, 21010);
+    			add_location(div14, file, 757, 4, 21327);
     			button8.disabled = button8_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button8, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button8, file, 739, 5, 21111);
+    			add_location(button8, file, 759, 5, 21428);
     			button9.disabled = button9_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button9, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button9, file, 740, 5, 21244);
+    			add_location(button9, file, 760, 5, 21561);
     			attr_dev(div15, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div15, file, 738, 4, 21071);
+    			add_location(div15, file, 758, 4, 21388);
     			attr_dev(div16, "class", "payload-item svelte-7ooq27");
-    			add_location(div16, file, 736, 3, 20979);
+    			add_location(div16, file, 756, 3, 21296);
     			attr_dev(div17, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div17, file, 744, 4, 21455);
+    			add_location(div17, file, 764, 4, 21772);
     			button10.disabled = button10_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button10, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button10, file, 746, 5, 21547);
+    			add_location(button10, file, 766, 5, 21864);
     			button11.disabled = button11_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button11, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button11, file, 747, 5, 21673);
+    			add_location(button11, file, 767, 5, 21990);
     			attr_dev(div18, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div18, file, 745, 4, 21507);
+    			add_location(div18, file, 765, 4, 21824);
     			attr_dev(div19, "class", "payload-item svelte-7ooq27");
-    			add_location(div19, file, 743, 3, 21424);
+    			add_location(div19, file, 763, 3, 21741);
     			attr_dev(div20, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div20, file, 751, 4, 21877);
+    			add_location(div20, file, 771, 4, 22194);
     			button12.disabled = button12_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button12, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button12, file, 753, 5, 21976);
+    			add_location(button12, file, 773, 5, 22293);
     			button13.disabled = button13_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button13, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button13, file, 754, 5, 22102);
+    			add_location(button13, file, 774, 5, 22419);
     			attr_dev(div21, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div21, file, 752, 4, 21936);
+    			add_location(div21, file, 772, 4, 22253);
     			attr_dev(div22, "class", "payload-item svelte-7ooq27");
-    			add_location(div22, file, 750, 3, 21846);
+    			add_location(div22, file, 770, 3, 22163);
     			attr_dev(div23, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div23, file, 758, 4, 22306);
+    			add_location(div23, file, 778, 4, 22623);
     			button14.disabled = button14_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button14, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button14, file, 760, 5, 22398);
+    			add_location(button14, file, 780, 5, 22715);
     			button15.disabled = button15_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button15, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button15, file, 761, 5, 22529);
+    			add_location(button15, file, 781, 5, 22846);
     			attr_dev(div24, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div24, file, 759, 4, 22358);
+    			add_location(div24, file, 779, 4, 22675);
     			attr_dev(div25, "class", "payload-item svelte-7ooq27");
-    			add_location(div25, file, 757, 3, 22275);
+    			add_location(div25, file, 777, 3, 22592);
     			attr_dev(div26, "class", "payload-list-wrapper svelte-7ooq27");
-    			add_location(div26, file, 714, 2, 19636);
+    			add_location(div26, file, 734, 2, 19953);
     			attr_dev(textarea, "class", "send-input svelte-7ooq27");
     			textarea.readOnly = textarea_readonly_value = !/*isWsConencted*/ ctx[2];
-    			add_location(textarea, file, 768, 3, 22761);
+    			add_location(textarea, file, 788, 3, 23078);
     			attr_dev(button16, "class", "btn-outline-primary svelte-7ooq27");
     			button16.disabled = button16_disabled_value = !/*isWsConencted*/ ctx[2] || !/*sendInputValue*/ ctx[3];
-    			add_location(button16, file, 769, 3, 22859);
+    			add_location(button16, file, 789, 3, 23176);
     			attr_dev(div27, "class", "custom-payload-input svelte-7ooq27");
-    			add_location(div27, file, 767, 2, 22723);
+    			add_location(div27, file, 787, 2, 23040);
     			attr_dev(sidebar, "class", "ws-actions-sidebar svelte-7ooq27");
-    			add_location(sidebar, file, 708, 1, 19412);
+    			add_location(sidebar, file, 728, 1, 19726);
     			attr_dev(main, "class", "svelte-7ooq27");
-    			add_location(main, file, 670, 0, 18104);
+    			add_location(main, file, 690, 0, 18418);
     		},
     		l: function claim(nodes) {
     			throw new Error("options.hydrate only works if the component was compiled with the `hydratable: true` option");
@@ -31221,9 +31205,9 @@ var app = (function () {
 
     			if (!mounted) {
     				dispose = [
-    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[29]),
+    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[30]),
     					listen_dev(input0, "input", /*handleWsUrlChange*/ ctx[25], false, false, false),
-    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[30]),
+    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[31]),
     					listen_dev(input1, "input", /*handleChargerNameChange*/ ctx[26], false, false, false),
     					listen_dev(form, "submit", prevent_default(/*handleSubmit*/ ctx[22]), false, true, false),
     					listen_dev(button1, "click", /*showModal*/ ctx[24], false, false, false),
@@ -31308,13 +31292,7 @@ var app = (function () {
     			}
 
     			const switch_1_changes = {};
-
-    			if (!updating_checked && dirty[0] & /*$cpInfo*/ 64) {
-    				updating_checked = true;
-    				switch_1_changes.checked = /*$cpInfo*/ ctx[6].isEVConnected;
-    				add_flush_callback(() => updating_checked = false);
-    			}
-
+    			if (dirty[0] & /*connector1State*/ 32) switch_1_changes.checked = /*connector1State*/ ctx[5].isEVConnected;
     			switch_1.$set(switch_1_changes);
 
     			if (!current || dirty[0] & /*isWsConencted*/ 4 && button2_disabled_value !== (button2_disabled_value = !/*isWsConencted*/ ctx[2])) {
@@ -31473,9 +31451,7 @@ var app = (function () {
 
     function instance($$self, $$props, $$invalidate) {
     	let wsChargerUrl;
-    	let $cpInfo;
-    	validate_store(cpInfo, 'cpInfo');
-    	component_subscribe($$self, cpInfo, $$value => $$invalidate(6, $cpInfo = $$value));
+    	let connector1State;
     	let { $$slots: slots = {}, $$scope } = $$props;
     	validate_slots('App', slots, []);
     	let { wsUrl = "" } = $$props;
@@ -31508,7 +31484,7 @@ var app = (function () {
     	});
 
     	const unsubscribeConnectorsState = connectorsState.subscribe(value => {
-    		connectorsStateData = value;
+    		$$invalidate(29, connectorsStateData = value);
     	});
 
     	const unsubscribeActiveTx = activeTransactions.subscribe(value => {
@@ -31789,6 +31765,12 @@ var app = (function () {
     		});
     	};
 
+    	const getConnectorState = id => {
+    		return connectorsStateData.find(connector => {
+    			return connector.id === id;
+    		});
+    	};
+
     	const handleMsgFromCentralSystem = (msg, receviedMsgLogData) => {
     		try {
     			const receivedMsg = JSON.parse(msg);
@@ -31813,7 +31795,7 @@ var app = (function () {
     					if (receivedMsgName === 'RemoteStartTransaction') {
     						const connectorId = receivedMsgPayload.connectorId || 1;
     						let isConnectorAvailable = false;
-    						const connector = connectorsStateData.find(connector => connector.id === connectorId);
+    						const connector = getConnectorState(connectorId);
     						const validStartChargingStatus = ['Available', 'Preparing', "Finishing"];
 
     						if (connector && validStartChargingStatus.includes(connector.status)) {
@@ -31941,8 +31923,6 @@ var app = (function () {
     								// Step 1 Preparing status
     								updateConnectorStateAndSendStatus({ connectorId, status: "Preparing" });
 
-    								console.log("cpInfoData.isEVConnected", cpInfoData.isEVConnected);
-
     								// Step 2 Create tx entry
     								activeTransactions.update(value => {
     									const data = {
@@ -31954,7 +31934,9 @@ var app = (function () {
     									return [...value, data];
     								});
 
-    								if (cpInfoData.isEVConnected) {
+    								const connectorState = getConnectorState(connectorId);
+
+    								if (connectorState.isEVConnected) {
     									handleEvConnectedAfterTxStart(connectorId, txId);
     								} else {
     									const evConnectionTimer = new setTimeout(() => {
@@ -32098,13 +32080,22 @@ var app = (function () {
     		});
     	};
 
-    	const handleEVConnectionSwitch = (_event, connectorId = 1) => {
-    		if (cpInfoData.isEVConnected) {
-    			const connector = connectorsStateData.find(connector => {
+    	const handleEVConnectionSwitch = (event, connectorId = 1) => {
+    		const isEVConnected = event.detail.checked;
+
+    		connectorsState.update(connectors => {
+    			const connector = connectors.find(connector => {
     				return connector.id === connectorId;
     			});
 
-    			console.log("handleEVConnectionSwitch", { connectorId, connector });
+    			connector.isEVConnected = isEVConnected;
+    			return connectors;
+    		});
+
+    		if (isEVConnected) {
+    			const connector = connectorsStateData.find(connector => {
+    				return connector.id === connectorId;
+    			});
 
     			if (!connector) {
     				return;
@@ -32117,8 +32108,6 @@ var app = (function () {
     			const activeTx = activeTransactionsData.find(tx => {
     				return tx.connectorId === connectorId;
     			});
-
-    			console.log("handleEVConnectionSwitch2", activeTx);
 
     			if (activeTx) {
     				handleEvConnectedAfterTxStart(connectorId, activeTx.id);
@@ -32155,13 +32144,6 @@ var app = (function () {
     	function input1_input_handler() {
     		chargerName = this.value;
     		$$invalidate(1, chargerName);
-    	}
-
-    	function switch_1_checked_binding(value) {
-    		if ($$self.$$.not_equal($cpInfo.isEVConnected, value)) {
-    			$cpInfo.isEVConnected = value;
-    			cpInfo.set($cpInfo);
-    		}
     	}
 
     	const click_handler = () => setSendInputValue(getStartTxPayload());
@@ -32252,6 +32234,7 @@ var app = (function () {
     		startHeartBeatInterval,
     		handleHeartbeatChange,
     		handleEvConnectedAfterTxStart,
+    		getConnectorState,
     		handleMsgFromCentralSystem,
     		sendMessage,
     		showModal,
@@ -32263,8 +32246,8 @@ var app = (function () {
     		clearConnectionTimeOut,
     		handleTxStop,
     		handleEVConnectionSwitch,
-    		wsChargerUrl,
-    		$cpInfo
+    		connector1State,
+    		wsChargerUrl
     	});
 
     	$$self.$inject_state = $$props => {
@@ -32276,13 +32259,14 @@ var app = (function () {
     		if ('cpConfigsData' in $$props) $$invalidate(28, cpConfigsData = $$props.cpConfigsData);
     		if ('allMessages' in $$props) allMessages = $$props.allMessages;
     		if ('chargerStateData' in $$props) chargerStateData = $$props.chargerStateData;
-    		if ('connectorsStateData' in $$props) connectorsStateData = $$props.connectorsStateData;
+    		if ('connectorsStateData' in $$props) $$invalidate(29, connectorsStateData = $$props.connectorsStateData);
     		if ('activeTransactionsData' in $$props) activeTransactionsData = $$props.activeTransactionsData;
     		if ('logs' in $$props) $$invalidate(4, logs = $$props.logs);
     		if ('lastMsgSentTime' in $$props) lastMsgSentTime = $$props.lastMsgSentTime;
     		if ('socket' in $$props) socket = $$props.socket;
     		if ('intervalFunctions' in $$props) intervalFunctions = $$props.intervalFunctions;
-    		if ('wsChargerUrl' in $$props) $$invalidate(5, wsChargerUrl = $$props.wsChargerUrl);
+    		if ('connector1State' in $$props) $$invalidate(5, connector1State = $$props.connector1State);
+    		if ('wsChargerUrl' in $$props) $$invalidate(6, wsChargerUrl = $$props.wsChargerUrl);
     	};
 
     	if ($$props && "$$inject" in $$props) {
@@ -32303,7 +32287,13 @@ var app = (function () {
     		}
 
     		if ($$self.$$.dirty[0] & /*wsUrl, chargerName*/ 3) {
-    			$$invalidate(5, wsChargerUrl = `${wsUrl}/${chargerPrefixText}${chargerName}`);
+    			$$invalidate(6, wsChargerUrl = `${wsUrl}/${chargerPrefixText}${chargerName}`);
+    		}
+
+    		if ($$self.$$.dirty[0] & /*connectorsStateData*/ 536870912) {
+    			$$invalidate(5, connector1State = connectorsStateData.find(connector => {
+    				return connector.id === 1;
+    			}));
     		}
     	};
 
@@ -32313,8 +32303,8 @@ var app = (function () {
     		isWsConencted,
     		sendInputValue,
     		logs,
+    		connector1State,
     		wsChargerUrl,
-    		$cpInfo,
     		setSendInputValue,
     		getHeartbeatPayload,
     		getBootPayload,
@@ -32337,9 +32327,9 @@ var app = (function () {
     		handleChargerNameChange,
     		handleEVConnectionSwitch,
     		cpConfigsData,
+    		connectorsStateData,
     		input0_input_handler,
     		input1_input_handler,
-    		switch_1_checked_binding,
     		click_handler,
     		click_handler_1,
     		click_handler_2,

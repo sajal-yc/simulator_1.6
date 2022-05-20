@@ -289,6 +289,12 @@
 		})
 	}
 
+	const getConnectorState = (id) => {
+		return connectorsStateData.find(connector => {
+			return connector.id === id;
+		});
+	}
+
 
 	const handleMsgFromCentralSystem = (msg, receviedMsgLogData) => {
 		
@@ -319,7 +325,7 @@
 
 						
 						let isConnectorAvailable = false;
-						const connector = connectorsStateData.find(connector => connector.id === connectorId);
+						const connector = getConnectorState(connectorId);
 
 						const validStartChargingStatus = ['Available', 'Preparing', "Finishing"];
 
@@ -447,7 +453,6 @@
 									connectorId: connectorId,
 									status: "Preparing",
 								})
-								console.log("cpInfoData.isEVConnected", cpInfoData.isEVConnected)
 
 								// Step 2 Create tx entry
 								activeTransactions.update(value => {
@@ -458,8 +463,10 @@
 									}
 									return [...value, data]
 								})
+
+								const connectorState = getConnectorState(connectorId);
 								
-								if(cpInfoData.isEVConnected){
+								if(connectorState.isEVConnected){
 									handleEvConnectedAfterTxStart(connectorId, txId);
 								}else{
 									const evConnectionTimer = new setTimeout(() => {
@@ -559,6 +566,8 @@
 			url: './favicon.png',
 		});
 		getAndSetLocalStorageData();
+
+		
 	});
 
 
@@ -615,14 +624,24 @@
 	}
 
 
-	const handleEVConnectionSwitch = (_event, connectorId = 1) => {
-		if(cpInfoData.isEVConnected){
+	const handleEVConnectionSwitch = (event, connectorId = 1) => {
+		const isEVConnected = event.detail.checked;
+		
+		connectorsState.update(connectors => {
+			const connector = connectors.find(connector => {
+				return connector.id === connectorId;
+			});
+			connector.isEVConnected = isEVConnected;
+			return connectors;
+		});
+
+
+		if(isEVConnected){
 			const connector = connectorsStateData.find(connector => {
 				return connector.id === connectorId
 			});
 
-			console.log("handleEVConnectionSwitch", {connectorId, connector})
-
+			
 			if(!connector){
 				return;
 			}
@@ -636,8 +655,6 @@
 			const activeTx = activeTransactionsData.find(tx => {
 				return tx.connectorId === connectorId
 			});
-
-			console.log("handleEVConnectionSwitch2", activeTx)
 
 			if(activeTx){
 				handleEvConnectedAfterTxStart(connectorId, activeTx.id);
@@ -661,6 +678,9 @@
 	}
 
 	$: wsChargerUrl = `${wsUrl}/${chargerPrefixText}${chargerName}`;
+	$: connector1State = connectorsStateData.find(connector => {
+		return connector.id === 1
+	});
 
 </script>
 
@@ -709,7 +729,7 @@
 	<sidebar class="ws-actions-sidebar">
 		<div class="ev-connect-switch">
 			<div>EV Connected (CON 1)</div>
-			<Switch on:change={handleEVConnectionSwitch} bind:checked={$cpInfo.isEVConnected} onColor="#215ef4"/>
+			<Switch on:change={handleEVConnectionSwitch} checked={connector1State.isEVConnected} onColor="#215ef4"/>
 		</div>
 	
 		<div class="payload-list-wrapper">
