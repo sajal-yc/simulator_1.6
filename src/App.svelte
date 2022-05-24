@@ -618,7 +618,7 @@
 
 
 		// Step 3 send stopTransaction call
-		const meterStop = lastKwhValue;
+		const meterStop = lastKwhValue + 20;
 		sendStopTxRequest({meterStop, txId, reason});
 		lastKwhValue = 0;
 
