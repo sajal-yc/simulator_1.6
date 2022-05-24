@@ -469,7 +469,7 @@
 								if(connectorState.isEVConnected){
 									handleEvConnectedAfterTxStart(connectorId, txId);
 								}else{
-									const evConnectionTimer = new setTimeout(() => {
+									const evConnectionTimer = setTimeout(() => {
 										handleEvConnectTimeout();
 									}, cpConfigsData.ConnectionTimeOut * 1000);
 									intervalFunctions.push({
@@ -508,6 +508,7 @@
 
 		} catch (error) {
 			receviedMsgLogData.errorMsg = "Invalid JSON Message";
+			console.log({error})
 		}
 	}
 

@@ -30471,7 +30471,7 @@ var app = (function () {
     const { Object: Object_1, console: console_1 } = globals;
     const file = "src/App.svelte";
 
-    // (712:3) {#if isWsConencted || logs.length}
+    // (713:3) {#if isWsConencted || logs.length}
     function create_if_block_2(ctx) {
     	let logsdisplay;
     	let current;
@@ -30512,14 +30512,14 @@ var app = (function () {
     		block,
     		id: create_if_block_2.name,
     		type: "if",
-    		source: "(712:3) {#if isWsConencted || logs.length}",
+    		source: "(713:3) {#if isWsConencted || logs.length}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (716:3) {#if !isWsConencted && !logs.length }
+    // (717:3) {#if !isWsConencted && !logs.length }
     function create_if_block(ctx) {
     	let div;
     	let img;
@@ -30553,14 +30553,14 @@ var app = (function () {
     			attr_dev(img, "alt", "background image");
     			set_style(img, "max-width", "300px");
     			attr_dev(img, "class", "svelte-7ooq27");
-    			add_location(img, file, 717, 5, 19371);
+    			add_location(img, file, 718, 5, 19391);
     			attr_dev(br, "class", "svelte-7ooq27");
-    			add_location(br, file, 717, 88, 19454);
+    			add_location(br, file, 718, 88, 19474);
     			set_style(h1, "margin-bottom", "5px");
     			attr_dev(h1, "class", "svelte-7ooq27");
-    			add_location(h1, file, 718, 5, 19465);
+    			add_location(h1, file, 719, 5, 19485);
     			attr_dev(div, "class", "dashboard-welcome-screen svelte-7ooq27");
-    			add_location(div, file, 716, 4, 19327);
+    			add_location(div, file, 717, 4, 19347);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30595,14 +30595,14 @@ var app = (function () {
     		block,
     		id: create_if_block.name,
     		type: "if",
-    		source: "(716:3) {#if !isWsConencted && !logs.length }",
+    		source: "(717:3) {#if !isWsConencted && !logs.length }",
     		ctx
     	});
 
     	return block;
     }
 
-    // (722:5) {:else}
+    // (723:5) {:else}
     function create_else_block(ctx) {
     	let div;
 
@@ -30612,7 +30612,7 @@ var app = (function () {
     			div.textContent = "Enter central system websocket url.";
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-7ooq27");
-    			add_location(div, file, 722, 6, 19604);
+    			add_location(div, file, 723, 6, 19624);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30627,14 +30627,14 @@ var app = (function () {
     		block,
     		id: create_else_block.name,
     		type: "else",
-    		source: "(722:5) {:else}",
+    		source: "(723:5) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (720:5) {#if wsUrl}
+    // (721:5) {#if wsUrl}
     function create_if_block_1(ctx) {
     	let div;
     	let t;
@@ -30645,7 +30645,7 @@ var app = (function () {
     			t = text(/*wsChargerUrl*/ ctx[6]);
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-7ooq27");
-    			add_location(div, file, 720, 6, 19537);
+    			add_location(div, file, 721, 6, 19557);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30663,7 +30663,7 @@ var app = (function () {
     		block,
     		id: create_if_block_1.name,
     		type: "if",
-    		source: "(720:5) {#if wsUrl}",
+    		source: "(721:5) {#if wsUrl}",
     		ctx
     	});
 
@@ -30955,134 +30955,134 @@ var app = (function () {
     			attr_dev(input0, "placeholder", "ws://<endpoint>:<port>");
     			input0.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input0, "class", "svelte-7ooq27");
-    			add_location(input0, file, 696, 4, 18565);
+    			add_location(input0, file, 697, 4, 18585);
     			set_style(span, "color", "#fff");
     			set_style(span, "margin-right", "3px");
     			attr_dev(span, "class", "svelte-7ooq27");
-    			add_location(span, file, 697, 4, 18687);
+    			add_location(span, file, 698, 4, 18707);
     			set_style(input1, "flex", "0 auto");
     			attr_dev(input1, "placeholder", "00001");
     			input1.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input1, "class", "svelte-7ooq27");
-    			add_location(input1, file, 698, 4, 18763);
+    			add_location(input1, file, 699, 4, 18783);
     			attr_dev(button0, "class", "btn-primary svelte-7ooq27");
-    			add_location(button0, file, 699, 4, 18901);
+    			add_location(button0, file, 700, 4, 18921);
     			attr_dev(form, "class", "ws-link-bar svelte-7ooq27");
-    			add_location(form, file, 695, 3, 18494);
+    			add_location(form, file, 696, 3, 18514);
     			attr_dev(div0, "class", "header-left svelte-7ooq27");
-    			add_location(div0, file, 694, 2, 18465);
+    			add_location(div0, file, 695, 2, 18485);
     			attr_dev(button1, "class", "icon no-btn-style svelte-7ooq27");
-    			add_location(button1, file, 704, 3, 19051);
+    			add_location(button1, file, 705, 3, 19071);
     			attr_dev(div1, "class", "header-right svelte-7ooq27");
-    			add_location(div1, file, 702, 2, 18996);
+    			add_location(div1, file, 703, 2, 19016);
     			attr_dev(header, "class", "svelte-7ooq27");
-    			add_location(header, file, 693, 1, 18454);
+    			add_location(header, file, 694, 1, 18474);
     			attr_dev(div2, "class", "content-wrapper svelte-7ooq27");
-    			add_location(div2, file, 710, 2, 19172);
+    			add_location(div2, file, 711, 2, 19192);
     			attr_dev(section, "class", "svelte-7ooq27");
-    			add_location(section, file, 709, 1, 19160);
+    			add_location(section, file, 710, 1, 19180);
     			attr_dev(div3, "class", "svelte-7ooq27");
-    			add_location(div3, file, 730, 3, 19800);
+    			add_location(div3, file, 731, 3, 19820);
     			attr_dev(div4, "class", "ev-connect-switch svelte-7ooq27");
-    			add_location(div4, file, 729, 2, 19765);
+    			add_location(div4, file, 730, 2, 19785);
     			attr_dev(div5, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div5, file, 736, 4, 20022);
+    			add_location(div5, file, 737, 4, 20042);
     			button2.disabled = button2_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button2, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button2, file, 738, 5, 20121);
+    			add_location(button2, file, 739, 5, 20141);
     			button3.disabled = button3_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button3, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button3, file, 739, 5, 20250);
+    			add_location(button3, file, 740, 5, 20270);
     			attr_dev(div6, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div6, file, 737, 4, 20081);
+    			add_location(div6, file, 738, 4, 20101);
     			attr_dev(div7, "class", "payload-item svelte-7ooq27");
-    			add_location(div7, file, 735, 3, 19991);
+    			add_location(div7, file, 736, 3, 20011);
     			attr_dev(div8, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div8, file, 743, 4, 20457);
+    			add_location(div8, file, 744, 4, 20477);
     			button4.disabled = button4_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button4, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button4, file, 745, 5, 20551);
+    			add_location(button4, file, 746, 5, 20571);
     			button5.disabled = button5_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button5, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button5, file, 746, 5, 20684);
+    			add_location(button5, file, 747, 5, 20704);
     			attr_dev(div9, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div9, file, 744, 4, 20511);
+    			add_location(div9, file, 745, 4, 20531);
     			attr_dev(div10, "class", "payload-item svelte-7ooq27");
-    			add_location(div10, file, 742, 3, 20426);
+    			add_location(div10, file, 743, 3, 20446);
     			attr_dev(div11, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div11, file, 750, 4, 20895);
+    			add_location(div11, file, 751, 4, 20915);
     			button6.disabled = button6_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button6, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button6, file, 752, 5, 20993);
+    			add_location(button6, file, 753, 5, 21013);
     			button7.disabled = button7_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button7, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button7, file, 753, 5, 21121);
+    			add_location(button7, file, 754, 5, 21141);
     			attr_dev(div12, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div12, file, 751, 4, 20953);
+    			add_location(div12, file, 752, 4, 20973);
     			attr_dev(div13, "class", "payload-item svelte-7ooq27");
-    			add_location(div13, file, 749, 3, 20864);
+    			add_location(div13, file, 750, 3, 20884);
     			attr_dev(div14, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div14, file, 757, 4, 21327);
+    			add_location(div14, file, 758, 4, 21347);
     			button8.disabled = button8_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button8, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button8, file, 759, 5, 21428);
+    			add_location(button8, file, 760, 5, 21448);
     			button9.disabled = button9_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button9, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button9, file, 760, 5, 21561);
+    			add_location(button9, file, 761, 5, 21581);
     			attr_dev(div15, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div15, file, 758, 4, 21388);
+    			add_location(div15, file, 759, 4, 21408);
     			attr_dev(div16, "class", "payload-item svelte-7ooq27");
-    			add_location(div16, file, 756, 3, 21296);
+    			add_location(div16, file, 757, 3, 21316);
     			attr_dev(div17, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div17, file, 764, 4, 21772);
+    			add_location(div17, file, 765, 4, 21792);
     			button10.disabled = button10_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button10, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button10, file, 766, 5, 21864);
+    			add_location(button10, file, 767, 5, 21884);
     			button11.disabled = button11_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button11, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button11, file, 767, 5, 21990);
+    			add_location(button11, file, 768, 5, 22010);
     			attr_dev(div18, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div18, file, 765, 4, 21824);
+    			add_location(div18, file, 766, 4, 21844);
     			attr_dev(div19, "class", "payload-item svelte-7ooq27");
-    			add_location(div19, file, 763, 3, 21741);
+    			add_location(div19, file, 764, 3, 21761);
     			attr_dev(div20, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div20, file, 771, 4, 22194);
+    			add_location(div20, file, 772, 4, 22214);
     			button12.disabled = button12_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button12, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button12, file, 773, 5, 22293);
+    			add_location(button12, file, 774, 5, 22313);
     			button13.disabled = button13_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button13, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button13, file, 774, 5, 22419);
+    			add_location(button13, file, 775, 5, 22439);
     			attr_dev(div21, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div21, file, 772, 4, 22253);
+    			add_location(div21, file, 773, 4, 22273);
     			attr_dev(div22, "class", "payload-item svelte-7ooq27");
-    			add_location(div22, file, 770, 3, 22163);
+    			add_location(div22, file, 771, 3, 22183);
     			attr_dev(div23, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div23, file, 778, 4, 22623);
+    			add_location(div23, file, 779, 4, 22643);
     			button14.disabled = button14_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button14, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button14, file, 780, 5, 22715);
+    			add_location(button14, file, 781, 5, 22735);
     			button15.disabled = button15_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button15, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button15, file, 781, 5, 22846);
+    			add_location(button15, file, 782, 5, 22866);
     			attr_dev(div24, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div24, file, 779, 4, 22675);
+    			add_location(div24, file, 780, 4, 22695);
     			attr_dev(div25, "class", "payload-item svelte-7ooq27");
-    			add_location(div25, file, 777, 3, 22592);
+    			add_location(div25, file, 778, 3, 22612);
     			attr_dev(div26, "class", "payload-list-wrapper svelte-7ooq27");
-    			add_location(div26, file, 734, 2, 19953);
+    			add_location(div26, file, 735, 2, 19973);
     			attr_dev(textarea, "class", "send-input svelte-7ooq27");
     			textarea.readOnly = textarea_readonly_value = !/*isWsConencted*/ ctx[2];
-    			add_location(textarea, file, 788, 3, 23078);
+    			add_location(textarea, file, 789, 3, 23098);
     			attr_dev(button16, "class", "btn-outline-primary svelte-7ooq27");
     			button16.disabled = button16_disabled_value = !/*isWsConencted*/ ctx[2] || !/*sendInputValue*/ ctx[3];
-    			add_location(button16, file, 789, 3, 23176);
+    			add_location(button16, file, 790, 3, 23196);
     			attr_dev(div27, "class", "custom-payload-input svelte-7ooq27");
-    			add_location(div27, file, 787, 2, 23040);
+    			add_location(div27, file, 788, 2, 23060);
     			attr_dev(sidebar, "class", "ws-actions-sidebar svelte-7ooq27");
-    			add_location(sidebar, file, 728, 1, 19726);
+    			add_location(sidebar, file, 729, 1, 19746);
     			attr_dev(main, "class", "svelte-7ooq27");
-    			add_location(main, file, 690, 0, 18418);
+    			add_location(main, file, 691, 0, 18438);
     		},
     		l: function claim(nodes) {
     			throw new Error("options.hydrate only works if the component was compiled with the `hydratable: true` option");
@@ -31939,10 +31939,12 @@ var app = (function () {
     								if (connectorState.isEVConnected) {
     									handleEvConnectedAfterTxStart(connectorId, txId);
     								} else {
-    									const evConnectionTimer = new setTimeout(() => {
+    									const evConnectionTimer = setTimeout(
+    										() => {
     											handleEvConnectTimeout();
     										},
-    									cpConfigsData.ConnectionTimeOut * 1000);
+    										cpConfigsData.ConnectionTimeOut * 1000
+    									);
 
     									intervalFunctions.push({
     										id: "connectionTimeOut",
@@ -31977,6 +31979,7 @@ var app = (function () {
     			}
     		} catch(error) {
     			receviedMsgLogData.errorMsg = "Invalid JSON Message";
+    			console.log({ error });
     		}
     	};
 
