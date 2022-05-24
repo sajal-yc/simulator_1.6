@@ -54,6 +54,7 @@
 	});
 
 	let socket;
+	let lastKwhValue;
 	let intervalFunctions = []
 
 	const log = (entry) => {
@@ -273,12 +274,11 @@
 		const activeTx = activeTransactionsData.find(activeTx => {
 			return activeTx.id === txId;
 		});
-
 		const meterValuesTimer = new Timer(() => {
-					const incrementalKwhValue = Math.abs(new Date().getTime() - activeTx.startTime) / 1000;
+					lastKwhValue = Math.abs(new Date().getTime() - activeTx.startTime) / 1000;
 					sendMeterValuesRequest({
 						connectorId,
-						kwh: incrementalKwhValue,
+						kwh: lastKwhValue,
 						transactionId: txId
 					})
 			}, cpConfigsData.MeterValueSampleInterval * 1000);
@@ -352,8 +352,10 @@
 
 						sendMsg(cpOperations.remoteStopTransactionConf(replyToId, {status: activeTranaction ? "Accepted" : "Rejected"}))
 
+						console.log({txId, receivedMsgPayload, activeTranaction})
+
 						if(activeTranaction){
-							handleTxStop(txId, 'Remote');
+							handleTxStop(activeTranaction, 'Remote');
 						}
 					}
 
@@ -610,12 +612,15 @@
 
 		// Step 2 stop sending meterValues 
 		const meterValuesIntervalFunc = intervalFunctions.find(intervalFunc => intervalFunc.id === `meterValues-${txId}`);
-		meterValuesIntervalFunc.function.stop();
+		console.log({intervalFunctions, meterValuesIntervalFunc, txId})
+
+		meterValuesIntervalFunc?.function.stop();
 
 
 		// Step 3 send stopTransaction call
-		const meterStop = 0;
+		const meterStop = lastKwhValue;
 		sendStopTxRequest({meterStop, txId, reason});
+		lastKwhValue = 0;
 
 		// Step 4 change connector status to finishing
 		updateConnectorStateAndSendStatus({
@@ -672,6 +677,8 @@
 			const activeTx = activeTransactionsData.find(tx => {
 				return tx.connectorId === connectorId
 			});
+			console.log({activeTx})
+
 			if(activeTx){
 				handleTxStop(activeTx, "EVDisconnected")
 			}
