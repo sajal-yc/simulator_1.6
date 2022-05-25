@@ -161,7 +161,6 @@
 		 sendMsg(message)
 	}
 	const updateConnectorStateAndSendStatus = (data) => {
-		console.log("Asfs",{data})
 		connectorsState.update(connectors => {
 			const connector = connectors.find(connector => {
 				return connector.id === data.connectorId;
@@ -259,9 +258,9 @@
 			status: randomPreChargingStatus,
 		}
 
-		console.log("working")
+	
 		updateConnectorStateAndSendStatus(statusData);
-		console.log("working2")
+
 
 
 		// Step 3 Final Charging Status
@@ -275,7 +274,7 @@
 			return activeTx.id === txId;
 		});
 		const meterValuesTimer = new Timer(() => {
-					lastKwhValue = Math.abs(new Date().getTime() - activeTx.startTime) / 1000;
+					lastKwhValue = Math.abs((new Date().getTime() - activeTx.startTime) / 1000);
 					sendMeterValuesRequest({
 						connectorId,
 						kwh: lastKwhValue,
@@ -352,7 +351,6 @@
 
 						sendMsg(cpOperations.remoteStopTransactionConf(replyToId, {status: activeTranaction ? "Accepted" : "Rejected"}))
 
-						console.log({txId, receivedMsgPayload, activeTranaction})
 
 						if(activeTranaction){
 							handleTxStop(activeTranaction, 'Remote');
@@ -612,8 +610,6 @@
 
 		// Step 2 stop sending meterValues 
 		const meterValuesIntervalFunc = intervalFunctions.find(intervalFunc => intervalFunc.id === `meterValues-${txId}`);
-		console.log({intervalFunctions, meterValuesIntervalFunc, txId})
-
 		meterValuesIntervalFunc?.function.stop();
 
 
@@ -677,7 +673,6 @@
 			const activeTx = activeTransactionsData.find(tx => {
 				return tx.connectorId === connectorId
 			});
-			console.log({activeTx})
 
 			if(activeTx){
 				handleTxStop(activeTx, "EVDisconnected")
@@ -697,7 +692,6 @@
 </svelte:head>
 
 <main>
-	
 	<ChargerSettingsModal />
 	<header>
 		<div class="header-left">
