@@ -274,7 +274,9 @@
 			return activeTx.id === txId;
 		});
 		const meterValuesTimer = new Timer(() => {
-					lastKwhValue = Math.abs((new Date().getTime() - activeTx.startTime) / 1000);
+					const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
+					const whValue = secondsPassed * 20;
+					lastKwhValue = whValue;
 					sendMeterValuesRequest({
 						connectorId,
 						kwh: lastKwhValue,
@@ -470,7 +472,8 @@
 									handleEvConnectedAfterTxStart(connectorId, txId);
 								}else{
 									const evConnectionTimer = setTimeout(() => {
-										handleEvConnectTimeout();
+										//handleEvConnectTimeout();
+										// Yet to understand the charger behaviour 
 									}, cpConfigsData.ConnectionTimeOut * 1000);
 									intervalFunctions.push({
 										id: "connectionTimeOut",
@@ -614,7 +617,7 @@
 
 
 		// Step 3 send stopTransaction call
-		const meterStop = lastKwhValue + 20;
+		const meterStop = lastKwhValue + 80;
 		sendStopTxRequest({meterStop, txId, reason});
 		lastKwhValue = 0;
 
@@ -729,6 +732,11 @@
 		</div>
 	</section>
 	<sidebar class="ws-actions-sidebar">
+		<div class="ev-connect-switch">
+			<div>Autopilot</div>
+			<Switch on:change={handleEVConnectionSwitch} checked={connector1State.isEVConnected} onColor="#215ef4"/>
+		</div>
+
 		<div class="ev-connect-switch">
 			<div>EV Connected (CON 1)</div>
 			<Switch on:change={handleEVConnectionSwitch} checked={connector1State.isEVConnected} onColor="#215ef4"/>

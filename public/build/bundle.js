@@ -26317,7 +26317,7 @@ var app = (function () {
     const cpSettingsModalVisible = writable(false);
 
     const defaultCpConfigs = {
-      ConnectionTimeOut: 20,
+      ConnectionTimeOut: 360,
       HeartbeatInterval: 60,
       MeterValueSampleInterval: 10,
       NumberOfConnectors: 1,
@@ -30471,7 +30471,7 @@ var app = (function () {
     const { Object: Object_1, console: console_1 } = globals;
     const file = "src/App.svelte";
 
-    // (714:3) {#if isWsConencted || logs.length}
+    // (717:3) {#if isWsConencted || logs.length}
     function create_if_block_2(ctx) {
     	let logsdisplay;
     	let current;
@@ -30512,14 +30512,14 @@ var app = (function () {
     		block,
     		id: create_if_block_2.name,
     		type: "if",
-    		source: "(714:3) {#if isWsConencted || logs.length}",
+    		source: "(717:3) {#if isWsConencted || logs.length}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (718:3) {#if !isWsConencted && !logs.length }
+    // (721:3) {#if !isWsConencted && !logs.length }
     function create_if_block(ctx) {
     	let div;
     	let img;
@@ -30553,14 +30553,14 @@ var app = (function () {
     			attr_dev(img, "alt", "background image");
     			set_style(img, "max-width", "300px");
     			attr_dev(img, "class", "svelte-7ooq27");
-    			add_location(img, file, 719, 5, 19363);
+    			add_location(img, file, 722, 5, 19498);
     			attr_dev(br, "class", "svelte-7ooq27");
-    			add_location(br, file, 719, 88, 19446);
+    			add_location(br, file, 722, 88, 19581);
     			set_style(h1, "margin-bottom", "5px");
     			attr_dev(h1, "class", "svelte-7ooq27");
-    			add_location(h1, file, 720, 5, 19457);
+    			add_location(h1, file, 723, 5, 19592);
     			attr_dev(div, "class", "dashboard-welcome-screen svelte-7ooq27");
-    			add_location(div, file, 718, 4, 19319);
+    			add_location(div, file, 721, 4, 19454);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30595,14 +30595,14 @@ var app = (function () {
     		block,
     		id: create_if_block.name,
     		type: "if",
-    		source: "(718:3) {#if !isWsConencted && !logs.length }",
+    		source: "(721:3) {#if !isWsConencted && !logs.length }",
     		ctx
     	});
 
     	return block;
     }
 
-    // (724:5) {:else}
+    // (727:5) {:else}
     function create_else_block(ctx) {
     	let div;
 
@@ -30612,7 +30612,7 @@ var app = (function () {
     			div.textContent = "Enter central system websocket url.";
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-7ooq27");
-    			add_location(div, file, 724, 6, 19596);
+    			add_location(div, file, 727, 6, 19731);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30627,14 +30627,14 @@ var app = (function () {
     		block,
     		id: create_else_block.name,
     		type: "else",
-    		source: "(724:5) {:else}",
+    		source: "(727:5) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (722:5) {#if wsUrl}
+    // (725:5) {#if wsUrl}
     function create_if_block_1(ctx) {
     	let div;
     	let t;
@@ -30645,7 +30645,7 @@ var app = (function () {
     			t = text(/*wsChargerUrl*/ ctx[6]);
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-7ooq27");
-    			add_location(div, file, 722, 6, 19529);
+    			add_location(div, file, 725, 6, 19664);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30663,7 +30663,7 @@ var app = (function () {
     		block,
     		id: create_if_block_1.name,
     		type: "if",
-    		source: "(722:5) {#if wsUrl}",
+    		source: "(725:5) {#if wsUrl}",
     		ctx
     	});
 
@@ -30703,99 +30703,104 @@ var app = (function () {
     	let div4;
     	let div3;
     	let t14;
-    	let switch_1;
+    	let switch0;
     	let t15;
-    	let div26;
-    	let div7;
+    	let div6;
     	let div5;
     	let t17;
-    	let div6;
+    	let switch1;
+    	let t18;
+    	let div28;
+    	let div9;
+    	let div7;
+    	let t20;
+    	let div8;
     	let button2;
     	let mdsend0;
     	let button2_disabled_value;
-    	let t18;
+    	let t21;
     	let button3;
     	let mdedit0;
     	let button3_disabled_value;
-    	let t19;
+    	let t22;
+    	let div12;
     	let div10;
-    	let div8;
-    	let t21;
-    	let div9;
+    	let t24;
+    	let div11;
     	let button4;
     	let mdsend1;
     	let button4_disabled_value;
-    	let t22;
+    	let t25;
     	let button5;
     	let mdedit1;
     	let button5_disabled_value;
-    	let t23;
+    	let t26;
+    	let div15;
     	let div13;
-    	let div11;
-    	let t25;
-    	let div12;
+    	let t28;
+    	let div14;
     	let button6;
     	let mdsend2;
     	let button6_disabled_value;
-    	let t26;
+    	let t29;
     	let button7;
     	let mdedit2;
     	let button7_disabled_value;
-    	let t27;
+    	let t30;
+    	let div18;
     	let div16;
-    	let div14;
-    	let t29;
-    	let div15;
+    	let t32;
+    	let div17;
     	let button8;
     	let mdsend3;
     	let button8_disabled_value;
-    	let t30;
+    	let t33;
     	let button9;
     	let mdedit3;
     	let button9_disabled_value;
-    	let t31;
+    	let t34;
+    	let div21;
     	let div19;
-    	let div17;
-    	let t33;
-    	let div18;
+    	let t36;
+    	let div20;
     	let button10;
     	let mdsend4;
     	let button10_disabled_value;
-    	let t34;
+    	let t37;
     	let button11;
     	let mdedit4;
     	let button11_disabled_value;
-    	let t35;
+    	let t38;
+    	let div24;
     	let div22;
-    	let div20;
-    	let t37;
-    	let div21;
+    	let t40;
+    	let div23;
     	let button12;
     	let mdsend5;
     	let button12_disabled_value;
-    	let t38;
+    	let t41;
     	let button13;
     	let mdedit5;
     	let button13_disabled_value;
-    	let t39;
+    	let t42;
+    	let div27;
     	let div25;
-    	let div23;
-    	let t41;
-    	let div24;
+    	let t44;
+    	let div26;
     	let button14;
     	let mdsend6;
     	let button14_disabled_value;
-    	let t42;
+    	let t45;
     	let button15;
     	let mdedit6;
     	let button15_disabled_value;
-    	let t43;
-    	let div27;
+    	let t46;
+    	let div29;
     	let textarea;
     	let textarea_readonly_value;
-    	let t44;
+    	let t47;
     	let button16;
-    	let t45;
+    	let t48;
     	let button16_disabled_value;
     	let current;
     	let mounted;
@@ -30807,7 +30812,7 @@ var app = (function () {
     	let if_block0 = (/*isWsConencted*/ ctx[2] || /*logs*/ ctx[4].length) && create_if_block_2(ctx);
     	let if_block1 = !/*isWsConencted*/ ctx[2] && !/*logs*/ ctx[4].length && create_if_block(ctx);
 
-    	switch_1 = new Switch({
+    	switch0 = new Switch({
     			props: {
     				checked: /*connector1State*/ ctx[5].isEVConnected,
     				onColor: "#215ef4"
@@ -30815,7 +30820,17 @@ var app = (function () {
     			$$inline: true
     		});
 
-    	switch_1.$on("change", /*handleEVConnectionSwitch*/ ctx[27]);
+    	switch0.$on("change", /*handleEVConnectionSwitch*/ ctx[27]);
+
+    	switch1 = new Switch({
+    			props: {
+    				checked: /*connector1State*/ ctx[5].isEVConnected,
+    				onColor: "#215ef4"
+    			},
+    			$$inline: true
+    		});
+
+    	switch1.$on("change", /*handleEVConnectionSwitch*/ ctx[27]);
     	mdsend0 = new MdSend({ $$inline: true });
     	mdedit0 = new MdEdit({ $$inline: true });
     	mdsend1 = new MdSend({ $$inline: true });
@@ -30865,224 +30880,234 @@ var app = (function () {
     			sidebar = element("sidebar");
     			div4 = element("div");
     			div3 = element("div");
-    			div3.textContent = "EV Connected (CON 1)";
+    			div3.textContent = "Autopilot";
     			t14 = space();
-    			create_component(switch_1.$$.fragment);
+    			create_component(switch0.$$.fragment);
     			t15 = space();
-    			div26 = element("div");
-    			div7 = element("div");
-    			div5 = element("div");
-    			div5.textContent = "StartTransaction";
-    			t17 = space();
     			div6 = element("div");
+    			div5 = element("div");
+    			div5.textContent = "EV Connected (CON 1)";
+    			t17 = space();
+    			create_component(switch1.$$.fragment);
+    			t18 = space();
+    			div28 = element("div");
+    			div9 = element("div");
+    			div7 = element("div");
+    			div7.textContent = "StartTransaction";
+    			t20 = space();
+    			div8 = element("div");
     			button2 = element("button");
     			create_component(mdsend0.$$.fragment);
-    			t18 = space();
+    			t21 = space();
     			button3 = element("button");
     			create_component(mdedit0.$$.fragment);
-    			t19 = space();
+    			t22 = space();
+    			div12 = element("div");
     			div10 = element("div");
-    			div8 = element("div");
-    			div8.textContent = "MeterValues";
-    			t21 = space();
-    			div9 = element("div");
+    			div10.textContent = "MeterValues";
+    			t24 = space();
+    			div11 = element("div");
     			button4 = element("button");
     			create_component(mdsend1.$$.fragment);
-    			t22 = space();
+    			t25 = space();
     			button5 = element("button");
     			create_component(mdedit1.$$.fragment);
-    			t23 = space();
+    			t26 = space();
+    			div15 = element("div");
     			div13 = element("div");
-    			div11 = element("div");
-    			div11.textContent = "StopTransaction";
-    			t25 = space();
-    			div12 = element("div");
+    			div13.textContent = "StopTransaction";
+    			t28 = space();
+    			div14 = element("div");
     			button6 = element("button");
     			create_component(mdsend2.$$.fragment);
-    			t26 = space();
+    			t29 = space();
     			button7 = element("button");
     			create_component(mdedit2.$$.fragment);
-    			t27 = space();
+    			t30 = space();
+    			div18 = element("div");
     			div16 = element("div");
-    			div14 = element("div");
-    			div14.textContent = "StatusNotification";
-    			t29 = space();
-    			div15 = element("div");
+    			div16.textContent = "StatusNotification";
+    			t32 = space();
+    			div17 = element("div");
     			button8 = element("button");
     			create_component(mdsend3.$$.fragment);
-    			t30 = space();
+    			t33 = space();
     			button9 = element("button");
     			create_component(mdedit3.$$.fragment);
-    			t31 = space();
+    			t34 = space();
+    			div21 = element("div");
     			div19 = element("div");
-    			div17 = element("div");
-    			div17.textContent = "Authorize";
-    			t33 = space();
-    			div18 = element("div");
+    			div19.textContent = "Authorize";
+    			t36 = space();
+    			div20 = element("div");
     			button10 = element("button");
     			create_component(mdsend4.$$.fragment);
-    			t34 = space();
+    			t37 = space();
     			button11 = element("button");
     			create_component(mdedit4.$$.fragment);
-    			t35 = space();
+    			t38 = space();
+    			div24 = element("div");
     			div22 = element("div");
-    			div20 = element("div");
-    			div20.textContent = "BootNotification";
-    			t37 = space();
-    			div21 = element("div");
+    			div22.textContent = "BootNotification";
+    			t40 = space();
+    			div23 = element("div");
     			button12 = element("button");
     			create_component(mdsend5.$$.fragment);
-    			t38 = space();
+    			t41 = space();
     			button13 = element("button");
     			create_component(mdedit5.$$.fragment);
-    			t39 = space();
+    			t42 = space();
+    			div27 = element("div");
     			div25 = element("div");
-    			div23 = element("div");
-    			div23.textContent = "HeartBeat";
-    			t41 = space();
-    			div24 = element("div");
+    			div25.textContent = "HeartBeat";
+    			t44 = space();
+    			div26 = element("div");
     			button14 = element("button");
     			create_component(mdsend6.$$.fragment);
-    			t42 = space();
+    			t45 = space();
     			button15 = element("button");
     			create_component(mdedit6.$$.fragment);
-    			t43 = space();
-    			div27 = element("div");
+    			t46 = space();
+    			div29 = element("div");
     			textarea = element("textarea");
-    			t44 = space();
+    			t47 = space();
     			button16 = element("button");
-    			t45 = text("Send");
+    			t48 = text("Send");
     			attr_dev(input0, "placeholder", "ws://<endpoint>:<port>");
     			input0.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input0, "class", "svelte-7ooq27");
-    			add_location(input0, file, 698, 4, 18557);
+    			add_location(input0, file, 701, 4, 18692);
     			set_style(span, "color", "#fff");
     			set_style(span, "margin-right", "3px");
     			attr_dev(span, "class", "svelte-7ooq27");
-    			add_location(span, file, 699, 4, 18679);
+    			add_location(span, file, 702, 4, 18814);
     			set_style(input1, "flex", "0 auto");
     			attr_dev(input1, "placeholder", "00001");
     			input1.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input1, "class", "svelte-7ooq27");
-    			add_location(input1, file, 700, 4, 18755);
+    			add_location(input1, file, 703, 4, 18890);
     			attr_dev(button0, "class", "btn-primary svelte-7ooq27");
-    			add_location(button0, file, 701, 4, 18893);
+    			add_location(button0, file, 704, 4, 19028);
     			attr_dev(form, "class", "ws-link-bar svelte-7ooq27");
-    			add_location(form, file, 697, 3, 18486);
+    			add_location(form, file, 700, 3, 18621);
     			attr_dev(div0, "class", "header-left svelte-7ooq27");
-    			add_location(div0, file, 696, 2, 18457);
+    			add_location(div0, file, 699, 2, 18592);
     			attr_dev(button1, "class", "icon no-btn-style svelte-7ooq27");
-    			add_location(button1, file, 706, 3, 19043);
+    			add_location(button1, file, 709, 3, 19178);
     			attr_dev(div1, "class", "header-right svelte-7ooq27");
-    			add_location(div1, file, 704, 2, 18988);
+    			add_location(div1, file, 707, 2, 19123);
     			attr_dev(header, "class", "svelte-7ooq27");
-    			add_location(header, file, 695, 1, 18446);
+    			add_location(header, file, 698, 1, 18581);
     			attr_dev(div2, "class", "content-wrapper svelte-7ooq27");
-    			add_location(div2, file, 712, 2, 19164);
+    			add_location(div2, file, 715, 2, 19299);
     			attr_dev(section, "class", "svelte-7ooq27");
-    			add_location(section, file, 711, 1, 19152);
+    			add_location(section, file, 714, 1, 19287);
     			attr_dev(div3, "class", "svelte-7ooq27");
-    			add_location(div3, file, 732, 3, 19792);
+    			add_location(div3, file, 735, 3, 19927);
     			attr_dev(div4, "class", "ev-connect-switch svelte-7ooq27");
-    			add_location(div4, file, 731, 2, 19757);
-    			attr_dev(div5, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div5, file, 738, 4, 20014);
+    			add_location(div4, file, 734, 2, 19892);
+    			attr_dev(div5, "class", "svelte-7ooq27");
+    			add_location(div5, file, 740, 3, 20103);
+    			attr_dev(div6, "class", "ev-connect-switch svelte-7ooq27");
+    			add_location(div6, file, 739, 2, 20068);
+    			attr_dev(div7, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div7, file, 746, 4, 20325);
     			button2.disabled = button2_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button2, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button2, file, 740, 5, 20113);
+    			add_location(button2, file, 748, 5, 20424);
     			button3.disabled = button3_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button3, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button3, file, 741, 5, 20242);
-    			attr_dev(div6, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div6, file, 739, 4, 20073);
-    			attr_dev(div7, "class", "payload-item svelte-7ooq27");
-    			add_location(div7, file, 737, 3, 19983);
-    			attr_dev(div8, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div8, file, 745, 4, 20449);
+    			add_location(button3, file, 749, 5, 20553);
+    			attr_dev(div8, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div8, file, 747, 4, 20384);
+    			attr_dev(div9, "class", "payload-item svelte-7ooq27");
+    			add_location(div9, file, 745, 3, 20294);
+    			attr_dev(div10, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div10, file, 753, 4, 20760);
     			button4.disabled = button4_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button4, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button4, file, 747, 5, 20543);
+    			add_location(button4, file, 755, 5, 20854);
     			button5.disabled = button5_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button5, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button5, file, 748, 5, 20676);
-    			attr_dev(div9, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div9, file, 746, 4, 20503);
-    			attr_dev(div10, "class", "payload-item svelte-7ooq27");
-    			add_location(div10, file, 744, 3, 20418);
-    			attr_dev(div11, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div11, file, 752, 4, 20887);
+    			add_location(button5, file, 756, 5, 20987);
+    			attr_dev(div11, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div11, file, 754, 4, 20814);
+    			attr_dev(div12, "class", "payload-item svelte-7ooq27");
+    			add_location(div12, file, 752, 3, 20729);
+    			attr_dev(div13, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div13, file, 760, 4, 21198);
     			button6.disabled = button6_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button6, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button6, file, 754, 5, 20985);
+    			add_location(button6, file, 762, 5, 21296);
     			button7.disabled = button7_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button7, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button7, file, 755, 5, 21113);
-    			attr_dev(div12, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div12, file, 753, 4, 20945);
-    			attr_dev(div13, "class", "payload-item svelte-7ooq27");
-    			add_location(div13, file, 751, 3, 20856);
-    			attr_dev(div14, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div14, file, 759, 4, 21319);
+    			add_location(button7, file, 763, 5, 21424);
+    			attr_dev(div14, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div14, file, 761, 4, 21256);
+    			attr_dev(div15, "class", "payload-item svelte-7ooq27");
+    			add_location(div15, file, 759, 3, 21167);
+    			attr_dev(div16, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div16, file, 767, 4, 21630);
     			button8.disabled = button8_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button8, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button8, file, 761, 5, 21420);
+    			add_location(button8, file, 769, 5, 21731);
     			button9.disabled = button9_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button9, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button9, file, 762, 5, 21553);
-    			attr_dev(div15, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div15, file, 760, 4, 21380);
-    			attr_dev(div16, "class", "payload-item svelte-7ooq27");
-    			add_location(div16, file, 758, 3, 21288);
-    			attr_dev(div17, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div17, file, 766, 4, 21764);
+    			add_location(button9, file, 770, 5, 21864);
+    			attr_dev(div17, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div17, file, 768, 4, 21691);
+    			attr_dev(div18, "class", "payload-item svelte-7ooq27");
+    			add_location(div18, file, 766, 3, 21599);
+    			attr_dev(div19, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div19, file, 774, 4, 22075);
     			button10.disabled = button10_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button10, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button10, file, 768, 5, 21856);
+    			add_location(button10, file, 776, 5, 22167);
     			button11.disabled = button11_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button11, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button11, file, 769, 5, 21982);
-    			attr_dev(div18, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div18, file, 767, 4, 21816);
-    			attr_dev(div19, "class", "payload-item svelte-7ooq27");
-    			add_location(div19, file, 765, 3, 21733);
-    			attr_dev(div20, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div20, file, 773, 4, 22186);
+    			add_location(button11, file, 777, 5, 22293);
+    			attr_dev(div20, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div20, file, 775, 4, 22127);
+    			attr_dev(div21, "class", "payload-item svelte-7ooq27");
+    			add_location(div21, file, 773, 3, 22044);
+    			attr_dev(div22, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div22, file, 781, 4, 22497);
     			button12.disabled = button12_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button12, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button12, file, 775, 5, 22285);
+    			add_location(button12, file, 783, 5, 22596);
     			button13.disabled = button13_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button13, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button13, file, 776, 5, 22411);
-    			attr_dev(div21, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div21, file, 774, 4, 22245);
-    			attr_dev(div22, "class", "payload-item svelte-7ooq27");
-    			add_location(div22, file, 772, 3, 22155);
-    			attr_dev(div23, "class", "payload-item-title svelte-7ooq27");
-    			add_location(div23, file, 780, 4, 22615);
+    			add_location(button13, file, 784, 5, 22722);
+    			attr_dev(div23, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div23, file, 782, 4, 22556);
+    			attr_dev(div24, "class", "payload-item svelte-7ooq27");
+    			add_location(div24, file, 780, 3, 22466);
+    			attr_dev(div25, "class", "payload-item-title svelte-7ooq27");
+    			add_location(div25, file, 788, 4, 22926);
     			button14.disabled = button14_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button14, "class", "btn-icon-md btn-outline-primary svelte-7ooq27");
-    			add_location(button14, file, 782, 5, 22707);
+    			add_location(button14, file, 790, 5, 23018);
     			button15.disabled = button15_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button15, "class", "btn-icon-md btn-outline-secondary svelte-7ooq27");
-    			add_location(button15, file, 783, 5, 22838);
-    			attr_dev(div24, "class", "payload-item-actions svelte-7ooq27");
-    			add_location(div24, file, 781, 4, 22667);
-    			attr_dev(div25, "class", "payload-item svelte-7ooq27");
-    			add_location(div25, file, 779, 3, 22584);
-    			attr_dev(div26, "class", "payload-list-wrapper svelte-7ooq27");
-    			add_location(div26, file, 736, 2, 19945);
+    			add_location(button15, file, 791, 5, 23149);
+    			attr_dev(div26, "class", "payload-item-actions svelte-7ooq27");
+    			add_location(div26, file, 789, 4, 22978);
+    			attr_dev(div27, "class", "payload-item svelte-7ooq27");
+    			add_location(div27, file, 787, 3, 22895);
+    			attr_dev(div28, "class", "payload-list-wrapper svelte-7ooq27");
+    			add_location(div28, file, 744, 2, 20256);
     			attr_dev(textarea, "class", "send-input svelte-7ooq27");
     			textarea.readOnly = textarea_readonly_value = !/*isWsConencted*/ ctx[2];
-    			add_location(textarea, file, 790, 3, 23070);
+    			add_location(textarea, file, 798, 3, 23381);
     			attr_dev(button16, "class", "btn-outline-primary svelte-7ooq27");
     			button16.disabled = button16_disabled_value = !/*isWsConencted*/ ctx[2] || !/*sendInputValue*/ ctx[3];
-    			add_location(button16, file, 791, 3, 23168);
-    			attr_dev(div27, "class", "custom-payload-input svelte-7ooq27");
-    			add_location(div27, file, 789, 2, 23032);
+    			add_location(button16, file, 799, 3, 23479);
+    			attr_dev(div29, "class", "custom-payload-input svelte-7ooq27");
+    			add_location(div29, file, 797, 2, 23343);
     			attr_dev(sidebar, "class", "ws-actions-sidebar svelte-7ooq27");
-    			add_location(sidebar, file, 730, 1, 19718);
+    			add_location(sidebar, file, 733, 1, 19853);
     			attr_dev(main, "class", "svelte-7ooq27");
-    			add_location(main, file, 693, 0, 18412);
+    			add_location(main, file, 696, 0, 18547);
     		},
     		l: function claim(nodes) {
     			throw new Error("options.hydrate only works if the component was compiled with the `hydratable: true` option");
@@ -31122,85 +31147,90 @@ var app = (function () {
     			append_dev(sidebar, div4);
     			append_dev(div4, div3);
     			append_dev(div4, t14);
-    			mount_component(switch_1, div4, null);
+    			mount_component(switch0, div4, null);
     			append_dev(sidebar, t15);
-    			append_dev(sidebar, div26);
-    			append_dev(div26, div7);
-    			append_dev(div7, div5);
-    			append_dev(div7, t17);
-    			append_dev(div7, div6);
-    			append_dev(div6, button2);
+    			append_dev(sidebar, div6);
+    			append_dev(div6, div5);
+    			append_dev(div6, t17);
+    			mount_component(switch1, div6, null);
+    			append_dev(sidebar, t18);
+    			append_dev(sidebar, div28);
+    			append_dev(div28, div9);
+    			append_dev(div9, div7);
+    			append_dev(div9, t20);
+    			append_dev(div9, div8);
+    			append_dev(div8, button2);
     			mount_component(mdsend0, button2, null);
-    			append_dev(div6, t18);
-    			append_dev(div6, button3);
+    			append_dev(div8, t21);
+    			append_dev(div8, button3);
     			mount_component(mdedit0, button3, null);
-    			append_dev(div26, t19);
-    			append_dev(div26, div10);
-    			append_dev(div10, div8);
-    			append_dev(div10, t21);
-    			append_dev(div10, div9);
-    			append_dev(div9, button4);
+    			append_dev(div28, t22);
+    			append_dev(div28, div12);
+    			append_dev(div12, div10);
+    			append_dev(div12, t24);
+    			append_dev(div12, div11);
+    			append_dev(div11, button4);
     			mount_component(mdsend1, button4, null);
-    			append_dev(div9, t22);
-    			append_dev(div9, button5);
+    			append_dev(div11, t25);
+    			append_dev(div11, button5);
     			mount_component(mdedit1, button5, null);
-    			append_dev(div26, t23);
-    			append_dev(div26, div13);
-    			append_dev(div13, div11);
-    			append_dev(div13, t25);
-    			append_dev(div13, div12);
-    			append_dev(div12, button6);
+    			append_dev(div28, t26);
+    			append_dev(div28, div15);
+    			append_dev(div15, div13);
+    			append_dev(div15, t28);
+    			append_dev(div15, div14);
+    			append_dev(div14, button6);
     			mount_component(mdsend2, button6, null);
-    			append_dev(div12, t26);
-    			append_dev(div12, button7);
+    			append_dev(div14, t29);
+    			append_dev(div14, button7);
     			mount_component(mdedit2, button7, null);
-    			append_dev(div26, t27);
-    			append_dev(div26, div16);
-    			append_dev(div16, div14);
-    			append_dev(div16, t29);
-    			append_dev(div16, div15);
-    			append_dev(div15, button8);
+    			append_dev(div28, t30);
+    			append_dev(div28, div18);
+    			append_dev(div18, div16);
+    			append_dev(div18, t32);
+    			append_dev(div18, div17);
+    			append_dev(div17, button8);
     			mount_component(mdsend3, button8, null);
-    			append_dev(div15, t30);
-    			append_dev(div15, button9);
+    			append_dev(div17, t33);
+    			append_dev(div17, button9);
     			mount_component(mdedit3, button9, null);
-    			append_dev(div26, t31);
-    			append_dev(div26, div19);
-    			append_dev(div19, div17);
-    			append_dev(div19, t33);
-    			append_dev(div19, div18);
-    			append_dev(div18, button10);
+    			append_dev(div28, t34);
+    			append_dev(div28, div21);
+    			append_dev(div21, div19);
+    			append_dev(div21, t36);
+    			append_dev(div21, div20);
+    			append_dev(div20, button10);
     			mount_component(mdsend4, button10, null);
-    			append_dev(div18, t34);
-    			append_dev(div18, button11);
+    			append_dev(div20, t37);
+    			append_dev(div20, button11);
     			mount_component(mdedit4, button11, null);
-    			append_dev(div26, t35);
-    			append_dev(div26, div22);
-    			append_dev(div22, div20);
-    			append_dev(div22, t37);
-    			append_dev(div22, div21);
-    			append_dev(div21, button12);
+    			append_dev(div28, t38);
+    			append_dev(div28, div24);
+    			append_dev(div24, div22);
+    			append_dev(div24, t40);
+    			append_dev(div24, div23);
+    			append_dev(div23, button12);
     			mount_component(mdsend5, button12, null);
-    			append_dev(div21, t38);
-    			append_dev(div21, button13);
+    			append_dev(div23, t41);
+    			append_dev(div23, button13);
     			mount_component(mdedit5, button13, null);
-    			append_dev(div26, t39);
-    			append_dev(div26, div25);
-    			append_dev(div25, div23);
-    			append_dev(div25, t41);
-    			append_dev(div25, div24);
-    			append_dev(div24, button14);
-    			mount_component(mdsend6, button14, null);
-    			append_dev(div24, t42);
-    			append_dev(div24, button15);
-    			mount_component(mdedit6, button15, null);
-    			append_dev(sidebar, t43);
-    			append_dev(sidebar, div27);
-    			append_dev(div27, textarea);
-    			set_input_value(textarea, /*sendInputValue*/ ctx[3]);
+    			append_dev(div28, t42);
+    			append_dev(div28, div27);
+    			append_dev(div27, div25);
     			append_dev(div27, t44);
-    			append_dev(div27, button16);
-    			append_dev(button16, t45);
+    			append_dev(div27, div26);
+    			append_dev(div26, button14);
+    			mount_component(mdsend6, button14, null);
+    			append_dev(div26, t45);
+    			append_dev(div26, button15);
+    			mount_component(mdedit6, button15, null);
+    			append_dev(sidebar, t46);
+    			append_dev(sidebar, div29);
+    			append_dev(div29, textarea);
+    			set_input_value(textarea, /*sendInputValue*/ ctx[3]);
+    			append_dev(div29, t47);
+    			append_dev(div29, button16);
+    			append_dev(button16, t48);
     			current = true;
 
     			if (!mounted) {
@@ -31291,9 +31321,12 @@ var app = (function () {
     				if_block1 = null;
     			}
 
-    			const switch_1_changes = {};
-    			if (dirty[0] & /*connector1State*/ 32) switch_1_changes.checked = /*connector1State*/ ctx[5].isEVConnected;
-    			switch_1.$set(switch_1_changes);
+    			const switch0_changes = {};
+    			if (dirty[0] & /*connector1State*/ 32) switch0_changes.checked = /*connector1State*/ ctx[5].isEVConnected;
+    			switch0.$set(switch0_changes);
+    			const switch1_changes = {};
+    			if (dirty[0] & /*connector1State*/ 32) switch1_changes.checked = /*connector1State*/ ctx[5].isEVConnected;
+    			switch1.$set(switch1_changes);
 
     			if (!current || dirty[0] & /*isWsConencted*/ 4 && button2_disabled_value !== (button2_disabled_value = !/*isWsConencted*/ ctx[2])) {
     				prop_dev(button2, "disabled", button2_disabled_value);
@@ -31369,7 +31402,8 @@ var app = (function () {
     			transition_in(connectorstatuses.$$.fragment, local);
     			transition_in(mdsettings.$$.fragment, local);
     			transition_in(if_block0);
-    			transition_in(switch_1.$$.fragment, local);
+    			transition_in(switch0.$$.fragment, local);
+    			transition_in(switch1.$$.fragment, local);
     			transition_in(mdsend0.$$.fragment, local);
     			transition_in(mdedit0.$$.fragment, local);
     			transition_in(mdsend1.$$.fragment, local);
@@ -31391,7 +31425,8 @@ var app = (function () {
     			transition_out(connectorstatuses.$$.fragment, local);
     			transition_out(mdsettings.$$.fragment, local);
     			transition_out(if_block0);
-    			transition_out(switch_1.$$.fragment, local);
+    			transition_out(switch0.$$.fragment, local);
+    			transition_out(switch1.$$.fragment, local);
     			transition_out(mdsend0.$$.fragment, local);
     			transition_out(mdedit0.$$.fragment, local);
     			transition_out(mdsend1.$$.fragment, local);
@@ -31416,7 +31451,8 @@ var app = (function () {
     			destroy_component(mdsettings);
     			if (if_block0) if_block0.d();
     			if (if_block1) if_block1.d();
-    			destroy_component(switch_1);
+    			destroy_component(switch0);
+    			destroy_component(switch1);
     			destroy_component(mdsend0);
     			destroy_component(mdedit0);
     			destroy_component(mdsend1);
@@ -31744,7 +31780,9 @@ var app = (function () {
     		});
 
     		const meterValuesTimer = new Timer(() => {
-    				lastKwhValue = Math.abs((new Date().getTime() - activeTx.startTime) / 1000);
+    				const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
+    				const whValue = secondsPassed * 20;
+    				lastKwhValue = whValue;
 
     				sendMeterValuesRequest({
     					connectorId,
@@ -31938,10 +31976,13 @@ var app = (function () {
     								} else {
     									const evConnectionTimer = setTimeout(
     										() => {
-    											handleEvConnectTimeout();
+    											
     										},
     										cpConfigsData.ConnectionTimeOut * 1000
-    									);
+    									); //handleEvConnectTimeout();
+    									// Yet to understand the charger behaviour 
+    									//handleEvConnectTimeout();
+    									// Yet to understand the charger behaviour 
 
     									intervalFunctions.push({
     										id: "connectionTimeOut",
@@ -32069,7 +32110,7 @@ var app = (function () {
     		meterValuesIntervalFunc?.function.stop();
 
     		// Step 3 send stopTransaction call
-    		const meterStop = lastKwhValue + 20;
+    		const meterStop = lastKwhValue + 80;
 
     		sendStopTxRequest({ meterStop, txId, reason });
     		lastKwhValue = 0;

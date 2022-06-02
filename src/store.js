@@ -4,7 +4,7 @@ export const cpSettingsModalVisible = writable(false);
 export const logs = writable([]);
 
 export const defaultCpConfigs = {
-  ConnectionTimeOut: 20,
+  ConnectionTimeOut: 360,
   HeartbeatInterval: 60,
   MeterValueSampleInterval: 10,
   NumberOfConnectors: 1,
