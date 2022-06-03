@@ -26111,14 +26111,14 @@ var app = (function () {
 
     const mockStartTxData = {
       connectorId: 1,
-      idTag: "qwerty",
+      idTag: "zriTSVDyyFPMIGSw2bg1",
       meterStart: 0,
     };
     const mockStopTxData = {
       meterStop: 0,
-      idTag: "qwerty",
+      idTag: "zriTSVDyyFPMIGSw2bg1",
       txId: 121,
-      reason: "remote",
+      reason: "Remote",
     };
     const mockStatusNotifData = {
       connectorId: 1,
