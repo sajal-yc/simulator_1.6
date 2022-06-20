@@ -732,11 +732,7 @@
 		</div>
 	</section>
 	<sidebar class="ws-actions-sidebar">
-		<div class="ev-connect-switch">
-			<div>Autopilot</div>
-			<Switch on:change={handleEVConnectionSwitch} checked={connector1State.isEVConnected} onColor="#215ef4"/>
-		</div>
-
+		
 		<div class="ev-connect-switch">
 			<div>EV Connected (CON 1)</div>
 			<Switch on:change={handleEVConnectionSwitch} checked={connector1State.isEVConnected} onColor="#215ef4"/>
@@ -927,7 +923,7 @@
 		padding: 20px;
 		height: calc(100vh - 50px);
 		border-left: 1px solid #dbe1f0;
-		z-index: 1000;
+		z-index: 999;
 		width: 350px;
 	}
 
