@@ -94,6 +94,7 @@ export const cpOperations = {
                 measurand: "Current.Offered",
                 unit: "A",
               },
+              { "value": "32", "context": "Sample.Periodic", "format": "Raw", "measurand": "SoC", "unit": "A" } 
             ],
           },
         ],
@@ -123,7 +124,7 @@ export const cpOperations = {
       id,
       "StopTransaction",
       {
-        meterStop: dataa.meterStop,
+        meterStop: dataa.meterStop ?? 0,
         idTag: dataa.idTag,
         timestamp: new Date().toISOString(),
         transactionId: dataa.txId,
