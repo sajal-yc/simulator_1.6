@@ -43,8 +43,55 @@ export const cpOperations = {
     const id = nanoid();
     return [2, id, "Heartbeat", {}];
   },
-  meterValues: (data) => {
+  meterValues: (data, isDcCharger) => {
     const id = nanoid();
+
+    const sampledValue =  [
+      {
+        value: "231.00",
+        context: "Sample.Periodic",
+        format: "Raw",
+        measurand: "Voltage",
+        phase: "L1-N",
+        unit: "V",
+      },
+      {
+        value: "13.83",
+        context: "Sample.Periodic",
+        format: "Raw",
+        measurand: "Current.Import",
+        phase: "L1",
+        unit: "A",
+      },
+      {
+        value: "3182",
+        context: "Sample.Periodic",
+        format: "Raw",
+        measurand: "Power.Active.Import",
+        phase: "L1",
+        unit: "W",
+      },
+      {
+        value: `${data?.kwh ?? 0}`,
+        context: "Sample.Periodic",
+        format: "Raw",
+        measurand: "Energy.Active.Import.Register",
+        unit: "Wh",
+      },
+      {
+        value: "32",
+        context: "Sample.Periodic",
+        format: "Raw",
+        measurand: "Current.Offered",
+        unit: "A",
+      }
+    ]
+    
+    if(isDcCharger){
+      const socSample = { "value": data?.socValue, "context": "Sample.Periodic", "format": "Raw", "measurand": "SoC", "unit": "A" };
+      sampledValue.push(socSample);
+    }
+
     return [
       2,
       id,
@@ -55,47 +102,7 @@ export const cpOperations = {
         meterValue: [
           {
             timestamp: new Date().toISOString(),
-            sampledValue: [
-              {
-                value: "231.00",
-                context: "Sample.Periodic",
-                format: "Raw",
-                measurand: "Voltage",
-                phase: "L1-N",
-                unit: "V",
-              },
-              {
-                value: "13.83",
-                context: "Sample.Periodic",
-                format: "Raw",
-                measurand: "Current.Import",
-                phase: "L1",
-                unit: "A",
-              },
-              {
-                value: "3182",
-                context: "Sample.Periodic",
-                format: "Raw",
-                measurand: "Power.Active.Import",
-                phase: "L1",
-                unit: "W",
-              },
-              {
-                value: `${data?.kwh ?? 0}`,
-                context: "Sample.Periodic",
-                format: "Raw",
-                measurand: "Energy.Active.Import.Register",
-                unit: "Wh",
-              },
-              {
-                value: "32",
-                context: "Sample.Periodic",
-                format: "Raw",
-                measurand: "Current.Offered",
-                unit: "A",
-              },
-              { "value": "32", "context": "Sample.Periodic", "format": "Raw", "measurand": "SoC", "unit": "A" } 
-            ],
+            sampledValue
           },
         ],
       },

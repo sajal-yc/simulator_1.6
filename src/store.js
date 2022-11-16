@@ -33,6 +33,9 @@ export const connectorsState = writable([
   },
 ]);
 
+export const isDcCharger = writable(false);
+
+
 export const activeTransactions = writable([]);
 
 export const messages = writable([]);

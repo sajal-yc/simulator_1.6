@@ -7,7 +7,7 @@
 
 	import {validateMessage} from "./ocppMsgValidator";
 	import {cpOperations} from './ocppSampleData.js';
-	import { cpSettingsModalVisible, cpInfo, messages, cpConfigs, chargerState, connectorsState, activeTransactions } from './store.js';
+	import { cpSettingsModalVisible, cpInfo, messages, cpConfigs, chargerState, connectorsState, activeTransactions,isDcCharger } from './store.js';
 	import MdSend from 'svelte-icons/md/MdSend.svelte';
 	import MdEdit from 'svelte-icons/md/MdEdit.svelte'
 
@@ -25,6 +25,7 @@
 	let allMessages;
 	let chargerStateData;
 	let connectorsStateData;
+	let isDcChargerData;
 	let activeTransactionsData;
 	let logs = [];
 	let lastMsgSentTime;
@@ -36,6 +37,10 @@
 
 	const unsubscribeCpConfigs = cpConfigs.subscribe(value => {
 		cpConfigsData = value;
+	});
+
+	const unsubscribeIsDcCharger = isDcCharger.subscribe(value => {
+		isDcChargerData = value;
 	});
 
 	const unsubscribeMessages = messages.subscribe(value => {
@@ -85,7 +90,6 @@
 		const logIndex = logs.findIndex(log => log.id === data.id)
 		logs[logIndex] = data;
 	}
-
 	const sendMsg = (msg) =>{
 		try {
 			lastMsgSentTime = new Date().getTime();
@@ -132,8 +136,8 @@
 	const getStatusNotifPayload = (data) => {
 		return  cpOperations.statusNotification(data);
 	}
-	const getMeterValuesPayload = (data) => {
-		return  cpOperations.meterValues(data);
+	const getMeterValuesPayload = (data, isDcCharger) => {
+		return  cpOperations.meterValues(data, isDcCharger);
 	}
 	const sendHeartbeatRequest = (data) => {
 		 sendMsg(getHeartbeatPayload(data))
@@ -154,7 +158,7 @@
 		 sendMsg(getStatusNotifPayload(data))
 	}
 	const sendMeterValuesRequest = (data) => {
-		 sendMsg(getMeterValuesPayload(data))
+		 sendMsg(getMeterValuesPayload(data, isDcChargerData))
 	}
 	const sendErrorMessage = (id) => {
 		 const message = [4, id, "InternalError", "", {}]
@@ -276,11 +280,14 @@
 		const meterValuesTimer = new Timer(() => {
 					const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
 					const whValue = secondsPassed * 20;
+					const socValue = secondsPassed * .3;
+					console.log({socValue})
 					lastKwhValue = whValue;
 					sendMeterValuesRequest({
 						connectorId,
 						kwh: lastKwhValue,
-						transactionId: txId
+						transactionId: txId,
+						socValue: Math.floor(socValue).toString() 
 					})
 			}, cpConfigsData.MeterValueSampleInterval * 1000);
 		meterValuesTimer.start();
@@ -542,6 +549,8 @@
 	}
 
 	$: {
+
+		console.log("isDC", isDcChargerData)
 		if(!isWsConencted){
 			clearIntervalFunctions();
 		}
@@ -626,6 +635,11 @@
 			connectorId: transcation.connectorId,
 			status: "Finishing",
 		})
+	}
+
+	const handleDcModeToggle = (event) => {
+		const isDcModeOn = event.detail.checked;
+		isDcCharger.set(isDcModeOn)
 	}
 
 
@@ -737,6 +751,11 @@
 			<div>EV Connected (CON 1)</div>
 			<Switch on:change={handleEVConnectionSwitch} checked={connector1State.isEVConnected} onColor="#215ef4"/>
 		</div>
+
+		<div class="ev-connect-switch">
+			<div>DC Mode</div>
+			<Switch on:change={handleDcModeToggle} checked={isDcChargerData} onColor="#215ef4"/>
+		</div>
 	
 		<div class="payload-list-wrapper">
 			<div class="payload-item">
@@ -750,7 +769,7 @@
 				<div class="payload-item-title">MeterValues</div>
 				<div class="payload-item-actions">
 					<button on:click={sendMeterValuesRequest} disabled={!isWsConencted} class="btn-icon-md btn-outline-primary"><MdSend /></button>
-					<button on:click={() => setSendInputValue(getMeterValuesPayload())} disabled={!isWsConencted} class="btn-icon-md btn-outline-secondary"><MdEdit /></button>
+					<button on:click={() => setSendInputValue(getMeterValuesPayload(null, isDcChargerData))} disabled={!isWsConencted} class="btn-icon-md btn-outline-secondary"><MdEdit /></button>
 				</div>
 			</div>
 			<div class="payload-item">
