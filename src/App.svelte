@@ -280,15 +280,36 @@
 		const meterValuesTimer = new Timer(() => {
 					const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
 					const whValue = secondsPassed * 20;
-					const socValue = secondsPassed * .3;
-					console.log({socValue})
+					const socValue = secondsPassed * .2;
 					lastKwhValue = whValue;
-					sendMeterValuesRequest({
-						connectorId,
-						kwh: lastKwhValue,
-						transactionId: txId,
-						socValue: Math.floor(socValue).toString() 
-					})
+
+					/* 
+					 * On EV Fully Charged
+					 * Send SuspendedEV status to CPO
+					 * Stop sending meter values
+					 */
+					if(socValue >= 100 && isDcChargerData){
+						updateConnectorStateAndSendStatus({
+							connectorId: connectorId,
+							status: "SuspendedEV",
+						})
+						intervalFunctions.forEach(intervalObj => {
+							if(intervalObj.id === `meterValues-${txId}`){
+								try{
+									intervalObj.function.stop()
+								}catch(error){
+									clearTimeout(intervalObj.function)
+								}
+							}
+						})
+					} else{
+						sendMeterValuesRequest({
+							connectorId,
+							kwh: lastKwhValue,
+							transactionId: txId,
+							socValue: Math.floor(socValue).toString() 
+						})
+					}
 			}, cpConfigsData.MeterValueSampleInterval * 1000);
 		meterValuesTimer.start();
 		intervalFunctions.push({
