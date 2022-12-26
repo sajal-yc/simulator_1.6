@@ -295,7 +295,7 @@
 							connectorId,
 							kwh: lastKwhValue,
 							transactionId: txId,
-							socValue: 99 
+							socValue: "99" 
 						})
 
 						
