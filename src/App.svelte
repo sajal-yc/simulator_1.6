@@ -288,7 +288,17 @@
 					 * Send SuspendedEV status to CPO
 					 * Stop sending meter values
 					 */
-					if(socValue >= 100 && isDcChargerData){
+					if(socValue >= 99 && isDcChargerData){
+
+						// Sending last meter values
+						sendMeterValuesRequest({
+							connectorId,
+							kwh: lastKwhValue,
+							transactionId: txId,
+							socValue: 99 
+						})
+
+						
 						updateConnectorStateAndSendStatus({
 							connectorId: connectorId,
 							status: "SuspendedEV",
