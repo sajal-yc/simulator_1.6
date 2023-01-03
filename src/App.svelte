@@ -422,6 +422,11 @@
 						}
 							
 					}
+
+					if(receivedMsgName === 'Reset'){
+						const resetType = receivedMsgPayload.type;
+						sendMsg(cpOperations.resetConf(replyToId, {status: resetType === "Soft" ? "Accepted" : "Rejected"}))
+					}
 				}else{
 					receviedMsgLogData.errorMsg = errorMsg;
 					updateLog(logData);

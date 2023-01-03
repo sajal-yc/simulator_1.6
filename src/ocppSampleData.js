@@ -163,4 +163,7 @@ export const cpOperations = {
   changeConfigurationConf: (id, data) => {
     return [3, id, { status: data.status }];
   },
+  resetConf: (id, data) => {
+    return [3, id, { status: data.status }];
+  },
 };
