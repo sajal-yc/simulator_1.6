@@ -279,9 +279,12 @@
 		});
 		const meterValuesTimer = new Timer(() => {
 					const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
-					const whValue = secondsPassed * 20;
-					const socValue = secondsPassed * .2;
-					lastKwhValue = whValue;
+			
+					const perSecondCapacity = Math.ceil(cpConfigsData.Capacity * 1000 / 3600);
+					const whDelivered = secondsPassed * perSecondCapacity;
+					const EVLoadWh = cpConfigsData.EVLoad * 1000;
+					const socValue = Math.ceil((whDelivered / EVLoadWh) * 100) + cpConfigsData.InitialSoc;
+					lastKwhValue = whDelivered;
 
 					/* 
 					 * On EV Fully Charged
@@ -432,7 +435,7 @@
 						const {requestedMessage, connectorId} = receivedMsgPayload;
 						if(requestedMessage === "StatusNotification"){
 							sendMsg(cpOperations.triggerMessageConf(replyToId, {status: "Accepted"}))
-							if(connectorId){
+							if(connectorId ){
 								const connector = connectorsStateData.find(connector => connector.id === connectorId);
 								sendStatusNotifRequest({
 										connectorId: connector.id,

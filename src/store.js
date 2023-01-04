@@ -8,6 +8,9 @@ export const defaultCpConfigs = {
   HeartbeatInterval: 60,
   MeterValueSampleInterval: 10,
   NumberOfConnectors: 1,
+  Capacity: 30,
+  EVLoad: 30,
+  InitialSoC: 0
 };
 
 export const defaultCpInfo = {

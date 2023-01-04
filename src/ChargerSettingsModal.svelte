@@ -40,7 +40,7 @@ import { add_styles } from 'svelte/internal';
     {#if isModalVisible}
 		<Modal on:close={hideModal}>
 			<h2 slot="header">
-				Configure Charger
+				Configurations
 			</h2>
 
             <form id="cpConfigForm">
@@ -53,6 +53,8 @@ import { add_styles } from 'svelte/internal';
                 <label for="chargeBoxSerialNumber">Charge Point Serial Number</label>
                 <input  type="text"  bind:value={$cpInfo.chargeBoxSerialNumber} name="chargeBoxSerialNumber" /> -->
 
+                <h4>Charger Configurations</h4>
+
                 <label for="NumberOfConnectors">Number of Connectors</label>
                 <input min="1" max="4"  type="number" bind:value={$cpConfigs.NumberOfConnectors} on:input={handleInputChange} name="NumberOfConnectors" />
 
@@ -64,6 +66,17 @@ import { add_styles } from 'svelte/internal';
 
                 <label for="ConnectionTimeOut">ConnectionTimeOut (Seconds)</label>
                 <input min="1" max="4"  type="number" bind:value={$cpConfigs.ConnectionTimeOut} on:input={handleInputChange} name="ConnectionTimeOut" />
+
+                <label for="Capacity">Charger Capacity (kWh)</label>
+                <input min="1"  type="number" bind:value={$cpConfigs.Capacity} on:input={handleInputChange} name="Capacity" />
+
+                <h4>EV Configurations</h4>
+                <label for="EVLoad">Battery Capacity (kWh)</label>
+                <input min="1"  type="number" bind:value={$cpConfigs.EVLoad} on:input={handleInputChange} name="EVLoad" />
+
+                <label for="InitialSoc">Initial SoC (%)</label>
+                <input min="0" max="100"  type="number" bind:value={$cpConfigs.InitialSoc} on:input={handleInputChange} name="InitialSoc" />
+
 
              </form>
 		</Modal>
