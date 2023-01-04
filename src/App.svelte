@@ -427,6 +427,37 @@
 						const resetType = receivedMsgPayload.type;
 						sendMsg(cpOperations.resetConf(replyToId, {status: resetType === "Soft" ? "Accepted" : "Rejected"}))
 					}
+
+					if(receivedMsgName === 'TriggerMessage'){
+						const {requestedMessage, connectorId} = receivedMsgPayload;
+						if(requestedMessage === "StatusNotification"){
+							sendMsg(cpOperations.triggerMessageConf(replyToId, {status: "Accepted"}))
+							if(connectorId){
+								const connector = connectorsStateData.find(connector => connector.id === connectorId);
+								sendStatusNotifRequest({
+										connectorId: connector.id,
+										status: connector.status,
+									})
+							}else{
+								// send charger status
+								sendStatusNotifRequest({
+									connectorId: 0,
+									status: chargerStateData.status,
+								})
+
+								// send all connectors status
+								connectorsStateData.find(connector => {
+									sendStatusNotifRequest({
+										connectorId: connector.id,
+										status: connector.status,
+									})
+								});
+								
+							}
+						} else{
+							sendMsg(cpOperations.triggerMessageConf(replyToId, {status: "Rejected"}))
+						}
+					}
 				}else{
 					receviedMsgLogData.errorMsg = errorMsg;
 					updateLog(logData);

@@ -166,4 +166,7 @@ export const cpOperations = {
   resetConf: (id, data) => {
     return [3, id, { status: data.status }];
   },
+  triggerMessageConf: (id, data) => {
+    return [3, id, { status: data.status }];
+  },
 };
