@@ -68,14 +68,14 @@ import { add_styles } from 'svelte/internal';
                 <input min="1" max="4"  type="number" bind:value={$cpConfigs.ConnectionTimeOut} on:input={handleInputChange} name="ConnectionTimeOut" />
 
                 <label for="Capacity">Charger Capacity (kWh)</label>
-                <input min="1"  type="number" bind:value={$cpConfigs.Capacity} on:input={handleInputChange} name="Capacity" />
+                <input min="1"  type="number" placeholder="Default value 30" bind:value={$cpConfigs.Capacity} on:input={handleInputChange} name="Capacity" />
 
                 <h4>EV Configurations</h4>
                 <label for="EVLoad">Battery Capacity (kWh)</label>
-                <input min="1"  type="number" bind:value={$cpConfigs.EVLoad} on:input={handleInputChange} name="EVLoad" />
+                <input min="1"  type="number" placeholder="Default value 30" bind:value={$cpConfigs.EVLoad} on:input={handleInputChange} name="EVLoad" />
 
                 <label for="InitialSoc">Initial SoC (%)</label>
-                <input min="0" max="100"  type="number" bind:value={$cpConfigs.InitialSoc} on:input={handleInputChange} name="InitialSoc" />
+                <input min="0" max="100"  type="number" placeholder="Default value 1" bind:value={$cpConfigs.InitialSoc} on:input={handleInputChange} name="InitialSoc" />
 
 
              </form>

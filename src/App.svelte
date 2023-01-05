@@ -262,10 +262,7 @@
 			status: randomPreChargingStatus,
 		}
 
-	
 		updateConnectorStateAndSendStatus(statusData);
-
-
 
 		// Step 3 Final Charging Status
 		updateConnectorStateAndSendStatus({
@@ -279,11 +276,15 @@
 		});
 		const meterValuesTimer = new Timer(() => {
 					const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
+
+					const chargerCapacity = cpConfigsData.Capacity ?? 30;
+					const initialEVSoc =  cpConfigsData.InitialSoc ?? 1;
+					const EVCapacity =  cpConfigsData.EVLoad ?? 30;
 			
-					const perSecondCapacity = Math.ceil(cpConfigsData.Capacity * 1000 / 3600);
+					const perSecondCapacity = Math.ceil(chargerCapacity * 1000 / 3600);
 					const whDelivered = secondsPassed * perSecondCapacity;
-					const EVLoadWh = cpConfigsData.EVLoad * 1000;
-					const socValue = Math.ceil((whDelivered / EVLoadWh) * 100) + cpConfigsData.InitialSoc;
+					const EVLoadWh = EVCapacity * 1000;
+					const socValue = Math.ceil((whDelivered / EVLoadWh) * 100) + initialEVSoc;
 					lastKwhValue = whDelivered;
 
 					/* 
