@@ -434,7 +434,7 @@
 
 					if(receivedMsgName === 'UnlockConnector'){
 						const connectorId = receivedMsgPayload.connectorId;
-						connector = getConnectorState(connectorId);
+						const connector = getConnectorState(connectorId);
 
 						const activeTranaction = activeTransactionsData.find(tx => tx.connectorId === connectorId);
 						if(activeTranaction){
