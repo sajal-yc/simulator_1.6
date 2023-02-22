@@ -47,6 +47,9 @@ export const validateMessage = (schemaName, json) => {
     case "TriggerMessageRequest":
       schema = Ocpp16Schemas.TriggerMessageRequest;
       break;
+    case "UnlockConnectorRequest":
+      schema = Ocpp16Schemas.UnlockConnectorRequest;
+      break;
 
     default:
       console.error("Unknown schema name: " + schemaName);

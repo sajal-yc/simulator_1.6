@@ -169,4 +169,7 @@ export const cpOperations = {
   triggerMessageConf: (id, data) => {
     return [3, id, { status: data.status }];
   },
+  unlockConnectorConf: (id, data) => {
+    return [3, id, { status: data.status }];
+  },
 };

@@ -432,6 +432,18 @@
 						sendMsg(cpOperations.resetConf(replyToId, {status: resetType === "Soft" ? "Accepted" : "Rejected"}))
 					}
 
+					if(receivedMsgName === 'UnlockConnector'){
+						const connectorId = receivedMsgPayload.connectorId;
+						connector = getConnectorState(connectorId);
+
+						const activeTranaction = activeTransactionsData.find(tx => tx.connectorId === connectorId);
+						if(activeTranaction){
+							handleTxStop(activeTranaction, 'UnlockCommand');
+						}
+
+						sendMsg(cpOperations.unlockConnectorConf(replyToId, {status: connector ? "Unlocked" : "UnlockFailed"}))
+					}
+
 					if(receivedMsgName === 'TriggerMessage'){
 						const {requestedMessage, connectorId} = receivedMsgPayload;
 						if(requestedMessage === "StatusNotification"){
