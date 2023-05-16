@@ -36,6 +36,9 @@ export const connectorsState = writable([
   },
 ]);
 
+export const remoteTransactionRequests = writable([]);
+
+
 export const isDcCharger = writable(false);
 
 

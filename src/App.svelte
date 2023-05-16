@@ -7,7 +7,7 @@
 
 	import {validateMessage} from "./ocppMsgValidator";
 	import {cpOperations} from './ocppSampleData.js';
-	import { cpSettingsModalVisible, cpInfo, messages, cpConfigs, chargerState, connectorsState, activeTransactions,isDcCharger } from './store.js';
+	import { cpSettingsModalVisible, cpInfo, messages, cpConfigs, chargerState, connectorsState, activeTransactions,isDcCharger, remoteTransactionRequests } from './store.js';
 	import MdSend from 'svelte-icons/md/MdSend.svelte';
 	import MdEdit from 'svelte-icons/md/MdEdit.svelte'
 
@@ -27,6 +27,7 @@
 	let connectorsStateData;
 	let isDcChargerData;
 	let activeTransactionsData;
+	let remoteTransactionRequestsData;
 	let logs = [];
 	let lastMsgSentTime;
 	const chargerPrefixText = "YOSIMUL";
@@ -34,6 +35,11 @@
 	const unsubscribe = cpInfo.subscribe(value => {
 		cpInfoData = value;
 	});
+
+	const unsubscribeRemoteTrxReq = remoteTransactionRequests.subscribe(value => {
+		remoteTransactionRequestsData = value;
+	});
+
 
 	const unsubscribeCpConfigs = cpConfigs.subscribe(value => {
 		cpConfigsData = value;
@@ -252,7 +258,9 @@
 			heartBeatInterval.function.reset(newInterval);
 	}
 
-	const handleEvConnectedAfterTxStart = (connectorId, txId) => {
+	const handleRemoteRequest = (remoteTxRequest) => {
+		const idTag = remoteTxRequest.idTag;
+		const connectorId= remoteTxRequest.connectorId;
 
 		// Step 1 Post Preparing and Pre Charging Status
 		const preChargingStatuses = ["SuspendedEV", "SuspendedEVSE"];
@@ -264,12 +272,33 @@
 
 		updateConnectorStateAndSendStatus(statusData);
 
-		// Step 3 Final Charging Status
+		// Step 2 Final Charging Status
 		updateConnectorStateAndSendStatus({
 			connectorId: connectorId,
 			status: "Charging",
 		})
+
 		
+		// Step 3 Send start tx request
+		const meterStart = 0;
+		sendStartTxRequest({connectorId, idTag, meterStart});
+
+
+		// Step 4 Remove tx from queue
+		remoteTransactionRequests.update(requests => {
+			return requests.filter(req => req.connectorId !== connectorId)
+		})
+		
+	}
+
+	const getConnectorState = (id) => {
+		return connectorsStateData.find(connector => {
+			return connector.id === id;
+		});
+	}
+
+
+	const startSendingMeterValues = (txId) => {
 		// Step 4 Start Sending Meter Values
 		const activeTx = activeTransactionsData.find(activeTx => {
 			return activeTx.id === txId;
@@ -296,7 +325,7 @@
 
 						// Sending last meter values
 						sendMeterValuesRequest({
-							connectorId,
+							connectorId: activeTx.connectorId,
 							kwh: lastKwhValue,
 							transactionId: txId,
 							socValue: "99" 
@@ -318,7 +347,7 @@
 						})
 					} else{
 						sendMeterValuesRequest({
-							connectorId,
+							connectorId: activeTx.connectorId,
 							kwh: lastKwhValue,
 							transactionId: txId,
 							socValue: Math.floor(socValue).toString() 
@@ -330,12 +359,6 @@
 			id: `meterValues-${txId}`,
 			function: meterValuesTimer
 		})
-	}
-
-	const getConnectorState = (id) => {
-		return connectorsStateData.find(connector => {
-			return connector.id === id;
-		});
 	}
 
 
@@ -382,9 +405,18 @@
 
 						// Send StartTransaction call
 						if(isConnectorAvailable){
-							const idTag = receivedMsgPayload.idTag;
-							const meterStart = 0;
-							sendStartTxRequest({connectorId, idTag, meterStart});
+							remoteTransactionRequests.update(value => {
+								const data = {
+									connectorId: connectorId,
+									idTag: receivedMsgPayload.idTag,
+								}
+								return [...value, data]
+							});
+
+							updateConnectorStateAndSendStatus({
+								connectorId: connectorId,
+								status: "Preparing",
+							})
 						}
 						
 					}
@@ -540,13 +572,7 @@
 							const connectorId = originMessagePayload.connectorId;
 							const txId = receivedMsgPayload.transactionId;
 							if(status === "Accepted"){
-								// Step 1 Preparing status
-								updateConnectorStateAndSendStatus({
-									connectorId: connectorId,
-									status: "Preparing",
-								})
-
-								// Step 2 Create tx entry
+								// Step 1 Create tx entry
 								activeTransactions.update(value => {
 									const data = {
 										connectorId: connectorId,
@@ -556,20 +582,7 @@
 									return [...value, data]
 								})
 
-								const connectorState = getConnectorState(connectorId);
-								
-								if(connectorState.isEVConnected){
-									handleEvConnectedAfterTxStart(connectorId, txId);
-								}else{
-									const evConnectionTimer = setTimeout(() => {
-										//handleEvConnectTimeout();
-										// Yet to understand the charger behaviour 
-									}, cpConfigsData.ConnectionTimeOut * 1000);
-									intervalFunctions.push({
-										id: "connectionTimeOut",
-										function: evConnectionTimer
-									})
-								}
+								startSendingMeterValues(txId);
 							}
 						}
 						if(originMessageName === 'StopTransaction'){
@@ -754,16 +767,17 @@
 					status: "Preparing",
 				})	
 			}
-			const activeTx = activeTransactionsData.find(tx => {
+			
+			const remoteTxRequest = remoteTransactionRequestsData.find(tx => {
 				return tx.connectorId === connectorId
 			});
 
-			if(activeTx){
-				handleEvConnectedAfterTxStart(connectorId, activeTx.id);
-				clearConnectionTimeOut();
+			if(remoteTxRequest){
+				handleRemoteRequest(remoteTxRequest);
+				// clearConnectionTimeOut();
 				return;
 			}
-			startConnectionTimeOut(connectorId);
+			// startConnectionTimeOut(connectorId);
 		} else{
 			clearConnectionTimeOut();
 			updateConnectorStateAndSendStatus({
@@ -784,6 +798,8 @@
 	$: connector1State = connectorsStateData.find(connector => {
 		return connector.id === 1
 	});
+
+	console.log("@@@@@ Helloo")
 
 </script>
 
