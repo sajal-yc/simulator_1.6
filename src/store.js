@@ -9,6 +9,7 @@ export const defaultCpConfigs = {
   MeterValueSampleInterval: 10,
   NumberOfConnectors: 1,
   Capacity: 30,
+  Voltage: 231,
   EVLoad: 30,
   InitialSoC: 0
 };
@@ -40,6 +41,10 @@ export const remoteTransactionRequests = writable([]);
 
 
 export const isDcCharger = writable(false);
+
+export const rejectTxnEnabled = writable(false);
+
+export const activeChargingProfiles = {};
 
 
 export const activeTransactions = writable([]);
