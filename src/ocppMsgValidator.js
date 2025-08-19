@@ -50,6 +50,8 @@ export const validateMessage = (schemaName, json) => {
     case "UnlockConnectorRequest":
       schema = Ocpp16Schemas.UnlockConnectorRequest;
       break;
+    case "SetChargingProfileRequest":
+      schema = Ocpp16Schemas.SetChargingProfileRequest
 
     default:
       console.error("Unknown schema name: " + schemaName);
