@@ -7,7 +7,19 @@
 
 	import {validateMessage} from "./ocppMsgValidator";
 	import {cpOperations} from './ocppSampleData.js';
-	import { cpSettingsModalVisible, cpInfo, messages, cpConfigs, chargerState, connectorsState, activeTransactions,isDcCharger, remoteTransactionRequests } from './store.js';
+	import {
+		 cpSettingsModalVisible,
+		 cpInfo,
+		 messages,
+		 cpConfigs,
+		 chargerState,
+		 connectorsState,
+		 activeTransactions,
+		 isDcCharger,
+		 remoteTransactionRequests,
+		 rejectTxnEnabled,
+		 activeChargingProfiles
+	} from './store.js';
 	import MdSend from 'svelte-icons/md/MdSend.svelte';
 	import MdEdit from 'svelte-icons/md/MdEdit.svelte'
 
@@ -26,6 +38,7 @@
 	let chargerStateData;
 	let connectorsStateData;
 	let isDcChargerData;
+	let rejectTxnEnabledData;
 	let activeTransactionsData;
 	let remoteTransactionRequestsData;
 	let logs = [];
@@ -47,6 +60,10 @@
 
 	const unsubscribeIsDcCharger = isDcCharger.subscribe(value => {
 		isDcChargerData = value;
+	});
+
+	const unsubscriberejectTxnEnabled = rejectTxnEnabled.subscribe(value => {
+		rejectTxnEnabledData = value;
 	});
 
 	const unsubscribeMessages = messages.subscribe(value => {
@@ -363,11 +380,12 @@
 
 
 	const handleMsgFromCentralSystem = (msg, receviedMsgLogData) => {
-		
+		console.log(receviedMsgLogData, "recieved msg form central system")
 		try {
 			const receivedMsg = JSON.parse(msg);
 			const receivedMsgType = receivedMsg[0];
-
+			console.log(receivedMsg, "recived message")
+			console.log(receivedMsgType, "recived message type")
 			/*
 			 * Message Types
 			 * 2 - Call
@@ -379,6 +397,7 @@
 				const receivedMsgPayload = receivedMsg[3];
 				const receivedMsgName = receivedMsg[2];
 				const {isValid, errorMsg} = validateMessage(`${receivedMsgName}Request`, receivedMsgPayload);
+				console.log(isValid, errorMsg, "isvalid error msg")
 				
 				if(isValid){
 					const replyToId = receivedMsg[1];
@@ -400,7 +419,7 @@
 						}
 
 						// Send Confirmation
-						const responseData = {status: isConnectorAvailable ? "Accepted" : "Rejected"}
+						const responseData = {status: isConnectorAvailable && !rejectTxnEnabledData ? "Accepted" : "Rejected"}
 						sendMsg(cpOperations.remoteStartTransactionConf(replyToId, responseData))
 
 						// Send StartTransaction call
@@ -475,7 +494,30 @@
 
 						sendMsg(cpOperations.unlockConnectorConf(replyToId, {status: connector ? "Unlocked" : "UnlockFailed"}))
 					}
+					if (receivedMsgName == "SetChargingProfile"){
+						const connectorId = receivedMsgPayload.connectorId || 1
+						const csChargingProfiles = receivedMsgPayload.csChargingProfiles
 
+						// Basic validation: check that required fields exist
+						// let status = "Accepted";
+						// Add more validation as needed (for example, OCPP spec compliance)
+						
+						// Optionally, store the profile (e.g., in a store or a variable)
+						// Example: You could have a `chargingProfiles` store/array/object per connector
+						// chargingProfiles[connectorId] = csChargingProfiles;
+						activeChargingProfiles[connectorId] = csChargingProfiles;
+						// Reply to CSMS
+						sendMsg(cpOperations.setChargingProfileConf(replyToId, { status: "Accepted" }));
+						
+						// Log the event for UI or debugging
+						
+						log({
+							type: "info",
+							from: "charger",
+							message: `SetChargingProfile received for connector ${connectorId}: ${JSON.stringify(csChargingProfiles, null, '\t')}`,
+							is_ocpp_msg: true
+						});
+					}
 					if(receivedMsgName === 'TriggerMessage'){
 						const {requestedMessage, connectorId} = receivedMsgPayload;
 						if(requestedMessage === "StatusNotification"){
@@ -508,7 +550,7 @@
 					}
 				}else{
 					receviedMsgLogData.errorMsg = errorMsg;
-					updateLog(logData);
+					updateLog(receviedMsgLogData);
 				}
 			}
 
@@ -647,6 +689,11 @@
 	$: {
 
 		console.log("isDC", isDcChargerData)
+		console.log("RejectTxn", rejectTxnEnabledData)
+		console.log("active txn data", activeTransactionsData)
+		console.log("remote txn data", remoteTransactionRequestsData)
+		console.log("activeChargingProfiles", activeChargingProfiles)
+
 		if(!isWsConencted){
 			clearIntervalFunctions();
 		}
@@ -736,6 +783,11 @@
 	const handleDcModeToggle = (event) => {
 		const isDcModeOn = event.detail.checked;
 		isDcCharger.set(isDcModeOn)
+	}
+
+	const handleRejectTxnEnabledToggle = (event) => {
+		const rejectTxnEnabledOn = event.detail.checked;
+		rejectTxnEnabled.set(rejectTxnEnabledOn)
 	}
 
 
@@ -856,6 +908,10 @@
 		<div class="ev-connect-switch">
 			<div>DC Mode</div>
 			<Switch on:change={handleDcModeToggle} checked={isDcChargerData} onColor="#215ef4"/>
+		</div>
+		<div class="ev-connect-switch">
+			<div>Reject Start TXN</div>
+			<Switch on:change={handleRejectTxnEnabledToggle} checked={rejectTxnEnabledData} onColor="#215ef4"/>
 		</div>
 	
 		<div class="payload-list-wrapper">

@@ -26086,11 +26086,23 @@ var app = (function () {
           schema = src.Ocpp16Schemas.MeterValuesRequest;
           break;
         case "AuthorizeResponse":
-            schema = src.Ocpp16Schemas.AuthorizeResponse;
-            break;  
+          schema = src.Ocpp16Schemas.AuthorizeResponse;
+          break;  
         case "ChangeConfigurationRequest":
           schema = src.Ocpp16Schemas.ChangeConfigurationRequest;
           break;
+        case "ResetRequest":
+          schema = src.Ocpp16Schemas.ResetRequest;
+          break;
+        case "TriggerMessageRequest":
+          schema = src.Ocpp16Schemas.TriggerMessageRequest;
+          break;
+        case "UnlockConnectorRequest":
+          schema = src.Ocpp16Schemas.UnlockConnectorRequest;
+          break;
+        case "SetChargingProfileRequest":
+          schema = src.Ocpp16Schemas.SetChargingProfileRequest;
+
         default:
           console.error("Unknown schema name: " + schemaName);
       }
@@ -26110,164 +26122,6 @@ var app = (function () {
         isValid: false,
         errorMsg: "Schema not found to validate the message",
       };
-    };
-
-    const mockStartTxData = {
-      connectorId: 1,
-      idTag: "zriTSVDyyFPMIGSw2bg1",
-      meterStart: 0,
-    };
-    const mockStopTxData = {
-      meterStop: 0,
-      idTag: "zriTSVDyyFPMIGSw2bg1",
-      txId: 121,
-      reason: "Remote",
-    };
-    const mockStatusNotifData = {
-      connectorId: 1,
-      errorCode: "",
-      status: "Available",
-      timestamp: new Date().toISOString(),
-    };
-    const cpOperations = {
-      authorize: () => {
-        const id = nanoid(20);
-        return [2, id, "Authorize", { idTag: id }];
-      },
-      bootNotification: (data) => {
-        const id = nanoid();
-        return [
-          2,
-          id,
-          "BootNotification",
-          {
-            chargePointModel: data.chargePointModel,
-            chargePointVendor: data.chargePointVendor,
-            chargeBoxSerialNumber: data.chargeBoxSerialNumber,
-            iccid: "8991000907191142023F",
-            imsi: "404701216988106",
-            firmwareVersion: "TAC1Z9118606710273::V1.4.2",
-            meterType: "V1",
-          },
-        ];
-      },
-      heartbeat: () => {
-        const id = nanoid();
-        return [2, id, "Heartbeat", {}];
-      },
-      meterValues: (data) => {
-        const id = nanoid();
-        return [
-          2,
-          id,
-          "MeterValues",
-          {
-            connectorId: data?.connectorId || 1,
-            transactionId: data?.transactionId || 99999,
-            meterValue: [
-              {
-                timestamp: new Date().toISOString(),
-                sampledValue: [
-                  {
-                    value: "231.00",
-                    context: "Sample.Periodic",
-                    format: "Raw",
-                    measurand: "Voltage",
-                    phase: "L1-N",
-                    unit: "V",
-                  },
-                  {
-                    value: "13.83",
-                    context: "Sample.Periodic",
-                    format: "Raw",
-                    measurand: "Current.Import",
-                    phase: "L1",
-                    unit: "A",
-                  },
-                  {
-                    value: "3182",
-                    context: "Sample.Periodic",
-                    format: "Raw",
-                    measurand: "Power.Active.Import",
-                    phase: "L1",
-                    unit: "W",
-                  },
-                  {
-                    value: `${data?.kwh ?? 0}`,
-                    context: "Sample.Periodic",
-                    format: "Raw",
-                    measurand: "Energy.Active.Import.Register",
-                    unit: "Wh",
-                  },
-                  {
-                    value: "32",
-                    context: "Sample.Periodic",
-                    format: "Raw",
-                    measurand: "Current.Offered",
-                    unit: "A",
-                  },
-                  { "value": "32", "context": "Sample.Periodic", "format": "Raw", "measurand": "SoC", "unit": "A" } 
-                ],
-              },
-            ],
-          },
-        ];
-      },
-      startTransaction: (data) => {
-        const dataa = data || mockStartTxData;
-        const id = nanoid();
-        return [
-          2,
-          id,
-          "StartTransaction",
-          {
-            connectorId: dataa.connectorId,
-            idTag: dataa.idTag,
-            meterStart: dataa.meterStart,
-            timestamp: new Date().toISOString(),
-          },
-        ];
-      },
-      stopTransaction: (data = mockStopTxData) => {
-        const dataa = data || mockStopTxData;
-        const id = nanoid();
-        return [
-          2,
-          id,
-          "StopTransaction",
-          {
-            meterStop: dataa.meterStop,
-            idTag: dataa.idTag,
-            timestamp: new Date().toISOString(),
-            transactionId: dataa.txId,
-            reason: dataa.reason,
-          },
-        ];
-      },
-      statusNotification: (data = mockStatusNotifData) => {
-        const dataa = data || mockStatusNotifData;
-        const id = nanoid();
-        return [
-          2,
-          id,
-          "StatusNotification",
-          {
-            connectorId: dataa.connectorId,
-            errorCode: dataa.errorCode || "NoError",
-            status: dataa.status,
-            timestamp: dataa.timestamp || new Date().toISOString(),
-          },
-        ];
-      },
-      remoteStartTransactionConf: (id, data) => {
-        return [3, id, { status: data.status }];
-      },
-      remoteStopTransactionConf: (id, data) => {
-        return [3, id, { status: data.status }];
-      },
-      changeConfigurationConf: (id, data) => {
-        return [3, id, { status: data.status }];
-      },
     };
 
     const subscriber_queue = [];
@@ -26325,6 +26179,10 @@ var app = (function () {
       HeartbeatInterval: 60,
       MeterValueSampleInterval: 10,
       NumberOfConnectors: 1,
+      Capacity: 30,
+      Voltage: 231,
+      EVLoad: 30,
+      InitialSoC: 0
     };
 
     const defaultCpInfo = {
@@ -26350,9 +26208,224 @@ var app = (function () {
       },
     ]);
 
+    const remoteTransactionRequests = writable([]);
+
+
+    const isDcCharger = writable(false);
+
+    const rejectTxnEnabled = writable(false);
+
+    const activeChargingProfiles = {};
+
+
     const activeTransactions = writable([]);
 
     const messages = writable([]);
+
+    const mockStartTxData = {
+      connectorId: 1,
+      idTag: "zriTSVDyyFPMIGSw2bg1",
+      meterStart: 0,
+    };
+    const mockStopTxData = {
+      meterStop: 0,
+      idTag: "zriTSVDyyFPMIGSw2bg1",
+      txId: 121,
+      reason: "Remote",
+    };
+    const mockStatusNotifData = {
+      connectorId: 1,
+      errorCode: "",
+      status: "Available",
+      timestamp: new Date().toISOString(),
+    };
+    const cpOperations = {
+      authorize: () => {
+        const id = nanoid(20);
+        return [2, id, "Authorize", { idTag: id }];
+      },
+      bootNotification: (data) => {
+        const id = nanoid();
+        return [
+          2,
+          id,
+          "BootNotification",
+          {
+            chargePointModel: data.chargePointModel,
+            chargePointVendor: data.chargePointVendor,
+            chargeBoxSerialNumber: data.chargeBoxSerialNumber,
+            iccid: "8991000907191142023F",
+            imsi: "404701216988106",
+            firmwareVersion: "TAC1Z9118606710273::V1.4.2",
+            meterType: "V1",
+          },
+        ];
+      },
+      heartbeat: () => {
+        const id = nanoid();
+        return [2, id, "Heartbeat", {}];
+      },
+      meterValues: (data, isDcCharger) => {
+        const id = nanoid();
+        let limitWatt = 3182; // default
+        const connectorId = data?.connectorId || 1;
+        console.log(activeChargingProfiles, "active chargig profile in metervalue");
+        
+        // Apply profile limit if exists
+        if (activeChargingProfiles[connectorId]?.chargingSchedule?.chargingSchedulePeriod?.length) {
+            // Take first period’s limit
+            const profileLimit = activeChargingProfiles[connectorId].chargingSchedule.chargingSchedulePeriod[0].limit;
+            if (profileLimit) {
+                if (!isDcCharger){
+                  let cpConfigsStr = localStorage.getItem('cpConfigs');
+                  let cpConfigs = JSON.parse(cpConfigsStr);
+
+                  console.log(cpConfigs, "cpconfig ==============");
+                  
+                  let voltage = cpConfigs.Voltage;
+                  console.log(voltage, "volatage");
+                  limitWatt = profileLimit * voltage;
+                  limitWatt = Math.round(limitWatt);
+                  console.log(limitWatt, "limit watt");
+                  
+                }else {
+                  limitWatt = profileLimit;
+                }
+              }
+              if (profileLimit === 0){
+                limitWatt = profileLimit;
+            }
+        }
+        const sampledValue = [
+          {
+            value: "231.00",
+            context: "Sample.Periodic",
+            format: "Raw",
+            measurand: "Voltage",
+            phase: "L1-N",
+            unit: "V",
+          },
+          {
+            value: "13.83",
+            context: "Sample.Periodic",
+            format: "Raw",
+            measurand: "Current.Import",
+            phase: "L1",
+            unit: "A",
+          },
+          {
+            value: `${limitWatt}`,
+            context: "Sample.Periodic",
+            format: "Raw",
+            measurand: "Power.Active.Import",
+            phase: "L1",
+            unit: "W",
+          },
+          {
+            value: `${data?.kwh ?? 0}`,
+            context: "Sample.Periodic",
+            format: "Raw",
+            measurand: "Energy.Active.Import.Register",
+            unit: "Wh",
+          },
+          {
+            value: "32",
+            context: "Sample.Periodic",
+            format: "Raw",
+            measurand: "Current.Offered",
+            unit: "A",
+          }
+        ];
+        
+        if(isDcCharger){
+          const socSample = { "value": data?.socValue, "context": "Sample.Periodic", "format": "Raw", "measurand": "SoC", "unit": "A" };
+          sampledValue.push(socSample);
+        }
+
+        return [
+          2,
+          id,
+          "MeterValues",
+          {
+            connectorId: data?.connectorId || 1,
+            transactionId: data?.transactionId || 99999,
+            meterValue: [
+              {
+                timestamp: new Date().toISOString(),
+                sampledValue
+              },
+            ],
+          },
+        ];
+      },
+      startTransaction: (data) => {
+        const dataa = data || mockStartTxData;
+        const id = nanoid();
+        return [
+          2,
+          id,
+          "StartTransaction",
+          {
+            connectorId: dataa.connectorId,
+            idTag: dataa.idTag,
+            meterStart: dataa.meterStart,
+            timestamp: new Date().toISOString(),
+          },
+        ];
+      },
+      stopTransaction: (data = mockStopTxData) => {
+        const dataa = data || mockStopTxData;
+        const id = nanoid();
+        return [
+          2,
+          id,
+          "StopTransaction",
+          {
+            meterStop: dataa.meterStop ?? 0,
+            idTag: dataa.idTag,
+            timestamp: new Date().toISOString(),
+            transactionId: dataa.txId,
+            reason: dataa.reason,
+          },
+        ];
+      },
+      statusNotification: (data = mockStatusNotifData) => {
+        const dataa = data || mockStatusNotifData;
+        const id = nanoid();
+        return [
+          2,
+          id,
+          "StatusNotification",
+          {
+            connectorId: dataa.connectorId,
+            errorCode: dataa.errorCode || "NoError",
+            status: dataa.status,
+            timestamp: dataa.timestamp || new Date().toISOString(),
+          },
+        ];
+      },
+      remoteStartTransactionConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+      remoteStopTransactionConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+      changeConfigurationConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+      resetConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+      triggerMessageConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+      unlockConnectorConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+      setChargingProfileConf: (id, data) => {
+        return [3, id, { status: data.status }];
+      },
+    };
 
     /* node_modules/svelte-icons/md/MdSend.svelte generated by Svelte v3.47.0 */
     const file$f = "node_modules/svelte-icons/md/MdSend.svelte";
@@ -27021,7 +27094,7 @@ var app = (function () {
     		p: function update(ctx, dirty) {
     			const modal_changes = {};
 
-    			if (dirty & /*$$scope, $cpConfigs*/ 4098) {
+    			if (dirty & /*$$scope, $cpConfigs*/ 65538) {
     				modal_changes.$$scope = { dirty, ctx };
     			}
 
@@ -27055,105 +27128,214 @@ var app = (function () {
     // (41:2) <Modal on:close={hideModal}>
     function create_default_slot$7(ctx) {
     	let form;
-    	let label0;
+    	let h40;
     	let t1;
+    	let label0;
+    	let t3;
     	let input0;
-    	let t2;
-    	let label1;
     	let t4;
+    	let label1;
+    	let t6;
     	let input1;
-    	let t5;
-    	let label2;
     	let t7;
+    	let label2;
+    	let t9;
     	let input2;
-    	let t8;
-    	let label3;
     	let t10;
+    	let label3;
+    	let t12;
     	let input3;
+    	let t13;
+    	let label4;
+    	let t15;
+    	let input4;
+    	let t16;
+    	let label5;
+    	let t18;
+    	let input5;
+    	let t19;
+    	let h41;
+    	let t21;
+    	let label6;
+    	let t23;
+    	let input6;
+    	let t24;
+    	let label7;
+    	let t26;
+    	let input7;
     	let mounted;
     	let dispose;
 
     	const block = {
     		c: function create() {
     			form = element("form");
+    			h40 = element("h4");
+    			h40.textContent = "Charger Configurations";
+    			t1 = space();
     			label0 = element("label");
     			label0.textContent = "Number of Connectors";
-    			t1 = space();
+    			t3 = space();
     			input0 = element("input");
-    			t2 = space();
+    			t4 = space();
     			label1 = element("label");
     			label1.textContent = "HeartBeatInterval (Seconds)";
-    			t4 = space();
+    			t6 = space();
     			input1 = element("input");
-    			t5 = space();
+    			t7 = space();
     			label2 = element("label");
     			label2.textContent = "MeterValueSampleInterval (Seconds)";
-    			t7 = space();
+    			t9 = space();
     			input2 = element("input");
-    			t8 = space();
+    			t10 = space();
     			label3 = element("label");
     			label3.textContent = "ConnectionTimeOut (Seconds)";
-    			t10 = space();
+    			t12 = space();
     			input3 = element("input");
+    			t13 = space();
+    			label4 = element("label");
+    			label4.textContent = "Charger Capacity (kWh)";
+    			t15 = space();
+    			input4 = element("input");
+    			t16 = space();
+    			label5 = element("label");
+    			label5.textContent = "Connector Voltage (V)";
+    			t18 = space();
+    			input5 = element("input");
+    			t19 = space();
+    			h41 = element("h4");
+    			h41.textContent = "EV Configurations";
+    			t21 = space();
+    			label6 = element("label");
+    			label6.textContent = "Battery Capacity (kWh)";
+    			t23 = space();
+    			input6 = element("input");
+    			t24 = space();
+    			label7 = element("label");
+    			label7.textContent = "Initial SoC (%)";
+    			t26 = space();
+    			input7 = element("input");
+    			add_location(h40, file$b, 55, 16, 1707);
     			attr_dev(label0, "for", "NumberOfConnectors");
     			attr_dev(label0, "class", "svelte-pls194");
-    			add_location(label0, file$b, 55, 16, 1710);
+    			add_location(label0, file$b, 57, 16, 1756);
     			attr_dev(input0, "min", "1");
     			attr_dev(input0, "max", "4");
     			attr_dev(input0, "type", "number");
     			attr_dev(input0, "name", "NumberOfConnectors");
     			attr_dev(input0, "class", "svelte-pls194");
-    			add_location(input0, file$b, 56, 16, 1787);
+    			add_location(input0, file$b, 58, 16, 1833);
     			attr_dev(label1, "for", "HeartbeatInterval");
     			attr_dev(label1, "class", "svelte-pls194");
-    			add_location(label1, file$b, 58, 16, 1943);
+    			add_location(label1, file$b, 60, 16, 1989);
     			attr_dev(input1, "min", "1");
     			attr_dev(input1, "type", "number");
     			attr_dev(input1, "name", "HeartbeatInterval");
     			attr_dev(input1, "class", "svelte-pls194");
-    			add_location(input1, file$b, 59, 16, 2026);
+    			add_location(input1, file$b, 61, 16, 2072);
     			attr_dev(label2, "for", "MeterValueSampleInterval");
     			attr_dev(label2, "class", "svelte-pls194");
-    			add_location(label2, file$b, 61, 16, 2172);
+    			add_location(label2, file$b, 63, 16, 2218);
     			attr_dev(input2, "min", "1");
     			attr_dev(input2, "type", "number");
     			attr_dev(input2, "name", "MeterValueSampleInterval");
     			attr_dev(input2, "class", "svelte-pls194");
-    			add_location(input2, file$b, 62, 16, 2269);
+    			add_location(input2, file$b, 64, 16, 2315);
     			attr_dev(label3, "for", "ConnectionTimeOut");
     			attr_dev(label3, "class", "svelte-pls194");
-    			add_location(label3, file$b, 64, 16, 2429);
+    			add_location(label3, file$b, 66, 16, 2475);
     			attr_dev(input3, "min", "1");
     			attr_dev(input3, "max", "4");
     			attr_dev(input3, "type", "number");
     			attr_dev(input3, "name", "ConnectionTimeOut");
     			attr_dev(input3, "class", "svelte-pls194");
-    			add_location(input3, file$b, 65, 16, 2512);
+    			add_location(input3, file$b, 67, 16, 2558);
+    			attr_dev(label4, "for", "Capacity");
+    			attr_dev(label4, "class", "svelte-pls194");
+    			add_location(label4, file$b, 69, 16, 2712);
+    			attr_dev(input4, "min", "1");
+    			attr_dev(input4, "type", "number");
+    			attr_dev(input4, "placeholder", "Default value 30");
+    			attr_dev(input4, "name", "Capacity");
+    			attr_dev(input4, "class", "svelte-pls194");
+    			add_location(input4, file$b, 70, 16, 2781);
+    			attr_dev(label5, "for", "Voltage");
+    			attr_dev(label5, "class", "svelte-pls194");
+    			add_location(label5, file$b, 72, 16, 2940);
+    			attr_dev(input5, "min", "1");
+    			attr_dev(input5, "type", "number");
+    			attr_dev(input5, "placeholder", "Default value 231");
+    			attr_dev(input5, "name", "Voltage");
+    			attr_dev(input5, "class", "svelte-pls194");
+    			add_location(input5, file$b, 73, 16, 3007);
+    			add_location(h41, file$b, 75, 16, 3165);
+    			attr_dev(label6, "for", "EVLoad");
+    			attr_dev(label6, "class", "svelte-pls194");
+    			add_location(label6, file$b, 76, 16, 3208);
+    			attr_dev(input6, "min", "1");
+    			attr_dev(input6, "type", "number");
+    			attr_dev(input6, "placeholder", "Default value 30");
+    			attr_dev(input6, "name", "EVLoad");
+    			attr_dev(input6, "class", "svelte-pls194");
+    			add_location(input6, file$b, 77, 16, 3275);
+    			attr_dev(label7, "for", "InitialSoc");
+    			attr_dev(label7, "class", "svelte-pls194");
+    			add_location(label7, file$b, 79, 16, 3430);
+    			attr_dev(input7, "min", "0");
+    			attr_dev(input7, "max", "100");
+    			attr_dev(input7, "type", "number");
+    			attr_dev(input7, "placeholder", "Default value 1");
+    			attr_dev(input7, "name", "InitialSoc");
+    			attr_dev(input7, "class", "svelte-pls194");
+    			add_location(input7, file$b, 80, 16, 3494);
     			attr_dev(form, "id", "cpConfigForm");
     			attr_dev(form, "class", "svelte-pls194");
-    			add_location(form, file$b, 45, 12, 1105);
+    			add_location(form, file$b, 45, 12, 1102);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, form, anchor);
-    			append_dev(form, label0);
+    			append_dev(form, h40);
     			append_dev(form, t1);
+    			append_dev(form, label0);
+    			append_dev(form, t3);
     			append_dev(form, input0);
     			set_input_value(input0, /*$cpConfigs*/ ctx[1].NumberOfConnectors);
-    			append_dev(form, t2);
-    			append_dev(form, label1);
     			append_dev(form, t4);
+    			append_dev(form, label1);
+    			append_dev(form, t6);
     			append_dev(form, input1);
     			set_input_value(input1, /*$cpConfigs*/ ctx[1].HeartbeatInterval);
-    			append_dev(form, t5);
-    			append_dev(form, label2);
     			append_dev(form, t7);
+    			append_dev(form, label2);
+    			append_dev(form, t9);
     			append_dev(form, input2);
     			set_input_value(input2, /*$cpConfigs*/ ctx[1].MeterValueSampleInterval);
-    			append_dev(form, t8);
-    			append_dev(form, label3);
     			append_dev(form, t10);
+    			append_dev(form, label3);
+    			append_dev(form, t12);
     			append_dev(form, input3);
     			set_input_value(input3, /*$cpConfigs*/ ctx[1].ConnectionTimeOut);
+    			append_dev(form, t13);
+    			append_dev(form, label4);
+    			append_dev(form, t15);
+    			append_dev(form, input4);
+    			set_input_value(input4, /*$cpConfigs*/ ctx[1].Capacity);
+    			append_dev(form, t16);
+    			append_dev(form, label5);
+    			append_dev(form, t18);
+    			append_dev(form, input5);
+    			set_input_value(input5, /*$cpConfigs*/ ctx[1].Voltage);
+    			append_dev(form, t19);
+    			append_dev(form, h41);
+    			append_dev(form, t21);
+    			append_dev(form, label6);
+    			append_dev(form, t23);
+    			append_dev(form, input6);
+    			set_input_value(input6, /*$cpConfigs*/ ctx[1].EVLoad);
+    			append_dev(form, t24);
+    			append_dev(form, label7);
+    			append_dev(form, t26);
+    			append_dev(form, input7);
+    			set_input_value(input7, /*$cpConfigs*/ ctx[1].InitialSoc);
 
     			if (!mounted) {
     				dispose = [
@@ -27164,7 +27346,15 @@ var app = (function () {
     					listen_dev(input2, "input", /*input2_input_handler*/ ctx[7]),
     					listen_dev(input2, "input", /*handleInputChange*/ ctx[3], false, false, false),
     					listen_dev(input3, "input", /*input3_input_handler*/ ctx[8]),
-    					listen_dev(input3, "input", /*handleInputChange*/ ctx[3], false, false, false)
+    					listen_dev(input3, "input", /*handleInputChange*/ ctx[3], false, false, false),
+    					listen_dev(input4, "input", /*input4_input_handler*/ ctx[9]),
+    					listen_dev(input4, "input", /*handleInputChange*/ ctx[3], false, false, false),
+    					listen_dev(input5, "input", /*input5_input_handler*/ ctx[10]),
+    					listen_dev(input5, "input", /*handleInputChange*/ ctx[3], false, false, false),
+    					listen_dev(input6, "input", /*input6_input_handler*/ ctx[11]),
+    					listen_dev(input6, "input", /*handleInputChange*/ ctx[3], false, false, false),
+    					listen_dev(input7, "input", /*input7_input_handler*/ ctx[12]),
+    					listen_dev(input7, "input", /*handleInputChange*/ ctx[3], false, false, false)
     				];
 
     				mounted = true;
@@ -27185,6 +27375,22 @@ var app = (function () {
 
     			if (dirty & /*$cpConfigs*/ 2 && to_number(input3.value) !== /*$cpConfigs*/ ctx[1].ConnectionTimeOut) {
     				set_input_value(input3, /*$cpConfigs*/ ctx[1].ConnectionTimeOut);
+    			}
+
+    			if (dirty & /*$cpConfigs*/ 2 && to_number(input4.value) !== /*$cpConfigs*/ ctx[1].Capacity) {
+    				set_input_value(input4, /*$cpConfigs*/ ctx[1].Capacity);
+    			}
+
+    			if (dirty & /*$cpConfigs*/ 2 && to_number(input5.value) !== /*$cpConfigs*/ ctx[1].Voltage) {
+    				set_input_value(input5, /*$cpConfigs*/ ctx[1].Voltage);
+    			}
+
+    			if (dirty & /*$cpConfigs*/ 2 && to_number(input6.value) !== /*$cpConfigs*/ ctx[1].EVLoad) {
+    				set_input_value(input6, /*$cpConfigs*/ ctx[1].EVLoad);
+    			}
+
+    			if (dirty & /*$cpConfigs*/ 2 && to_number(input7.value) !== /*$cpConfigs*/ ctx[1].InitialSoc) {
+    				set_input_value(input7, /*$cpConfigs*/ ctx[1].InitialSoc);
     			}
     		},
     		d: function destroy(detaching) {
@@ -27212,7 +27418,7 @@ var app = (function () {
     	const block = {
     		c: function create() {
     			h2 = element("h2");
-    			h2.textContent = "Configure Charger";
+    			h2.textContent = "Configurations";
     			attr_dev(h2, "slot", "header");
     			add_location(h2, file$b, 41, 3, 1042);
     		},
@@ -27366,6 +27572,26 @@ var app = (function () {
     		cpConfigs.set($cpConfigs);
     	}
 
+    	function input4_input_handler() {
+    		$cpConfigs.Capacity = to_number(this.value);
+    		cpConfigs.set($cpConfigs);
+    	}
+
+    	function input5_input_handler() {
+    		$cpConfigs.Voltage = to_number(this.value);
+    		cpConfigs.set($cpConfigs);
+    	}
+
+    	function input6_input_handler() {
+    		$cpConfigs.EVLoad = to_number(this.value);
+    		cpConfigs.set($cpConfigs);
+    	}
+
+    	function input7_input_handler() {
+    		$cpConfigs.InitialSoc = to_number(this.value);
+    		cpConfigs.set($cpConfigs);
+    	}
+
     	$$self.$capture_state = () => ({
     		add_styles,
     		Modal,
@@ -27406,7 +27632,11 @@ var app = (function () {
     		input0_input_handler,
     		input1_input_handler,
     		input2_input_handler,
-    		input3_input_handler
+    		input3_input_handler,
+    		input4_input_handler,
+    		input5_input_handler,
+    		input6_input_handler,
+    		input7_input_handler
     	];
     }
 
@@ -27457,7 +27687,7 @@ var app = (function () {
     /* src/ConnectorStatuses.svelte generated by Svelte v3.47.0 */
     const file$a = "src/ConnectorStatuses.svelte";
 
-    function get_each_context$1(ctx, list, i) {
+    function get_each_context$2(ctx, list, i) {
     	const child_ctx = ctx.slice();
     	child_ctx[4] = list[i];
     	return child_ctx;
@@ -27824,7 +28054,7 @@ var app = (function () {
     }
 
     // (27:4) {#each connectorsStateData as connector}
-    function create_each_block$1(ctx) {
+    function create_each_block$2(ctx) {
     	let div1;
     	let t0;
     	let div0;
@@ -27891,7 +28121,7 @@ var app = (function () {
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_each_block$1.name,
+    		id: create_each_block$2.name,
     		type: "each",
     		source: "(27:4) {#each connectorsStateData as connector}",
     		ctx
@@ -27920,7 +28150,7 @@ var app = (function () {
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value.length; i += 1) {
-    		each_blocks[i] = create_each_block$1(get_each_context$1(ctx, each_value, i));
+    		each_blocks[i] = create_each_block$2(get_each_context$2(ctx, each_value, i));
     	}
 
     	const block = {
@@ -27977,12 +28207,12 @@ var app = (function () {
     				let i;
 
     				for (i = 0; i < each_value.length; i += 1) {
-    					const child_ctx = get_each_context$1(ctx, each_value, i);
+    					const child_ctx = get_each_context$2(ctx, each_value, i);
 
     					if (each_blocks[i]) {
     						each_blocks[i].p(child_ctx, dirty);
     					} else {
-    						each_blocks[i] = create_each_block$1(child_ctx);
+    						each_blocks[i] = create_each_block$2(child_ctx);
     						each_blocks[i].c();
     						each_blocks[i].m(div2, null);
     					}
@@ -29346,7 +29576,7 @@ var app = (function () {
     /* src/LogsDisplay.svelte generated by Svelte v3.47.0 */
     const file$1 = "src/LogsDisplay.svelte";
 
-    function get_each_context(ctx, list, i) {
+    function get_each_context$1(ctx, list, i) {
     	const child_ctx = ctx.slice();
     	child_ctx[5] = list[i].type;
     	child_ctx[6] = list[i].from;
@@ -29950,7 +30180,7 @@ var app = (function () {
     }
 
     // (41:4) {#each logs as { type, from, timestamp, message, id, isFormated, replyId, errorMsg }
-    function create_each_block(key_1, ctx) {
+    function create_each_block$1(key_1, ctx) {
     	let div4;
     	let div2;
     	let div0;
@@ -30287,7 +30517,7 @@ var app = (function () {
 
     	dispatch_dev("SvelteRegisterBlock", {
     		block,
-    		id: create_each_block.name,
+    		id: create_each_block$1.name,
     		type: "each",
     		source: "(41:4) {#each logs as { type, from, timestamp, message, id, isFormated, replyId, errorMsg }",
     		ctx
@@ -30304,12 +30534,12 @@ var app = (function () {
     	let each_value = /*logs*/ ctx[0];
     	validate_each_argument(each_value);
     	const get_key = ctx => /*id*/ ctx[9];
-    	validate_each_keys(ctx, each_value, get_each_context, get_key);
+    	validate_each_keys(ctx, each_value, get_each_context$1, get_key);
 
     	for (let i = 0; i < each_value.length; i += 1) {
-    		let child_ctx = get_each_context(ctx, each_value, i);
+    		let child_ctx = get_each_context$1(ctx, each_value, i);
     		let key = get_key(child_ctx);
-    		each_1_lookup.set(key, each_blocks[i] = create_each_block(key, child_ctx));
+    		each_1_lookup.set(key, each_blocks[i] = create_each_block$1(key, child_ctx));
     	}
 
     	const block = {
@@ -30340,8 +30570,8 @@ var app = (function () {
     				each_value = /*logs*/ ctx[0];
     				validate_each_argument(each_value);
     				group_outros();
-    				validate_each_keys(ctx, each_value, get_each_context, get_key);
-    				each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx, each_value, each_1_lookup, div, outro_and_destroy_block, create_each_block, null, get_each_context);
+    				validate_each_keys(ctx, each_value, get_each_context$1, get_key);
+    				each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx, each_value, each_1_lookup, div, outro_and_destroy_block, create_each_block$1, null, get_each_context$1);
     				check_outros();
     			}
     		},
@@ -30475,13 +30705,20 @@ var app = (function () {
     const { Object: Object_1, console: console_1 } = globals;
     const file = "src/App.svelte";
 
-    // (717:3) {#if isWsConencted || logs.length}
+    function get_each_context(ctx, list, i) {
+    	const child_ctx = ctx.slice();
+    	child_ctx[80] = list[i];
+    	child_ctx[82] = i;
+    	return child_ctx;
+    }
+
+    // (882:3) {#if isWsConencted || logs.length}
     function create_if_block_2(ctx) {
     	let logsdisplay;
     	let current;
 
     	logsdisplay = new LogsDisplay({
-    			props: { logs: /*logs*/ ctx[4] },
+    			props: { logs: /*logs*/ ctx[7] },
     			$$inline: true
     		});
 
@@ -30495,7 +30732,7 @@ var app = (function () {
     		},
     		p: function update(ctx, dirty) {
     			const logsdisplay_changes = {};
-    			if (dirty[0] & /*logs*/ 16) logsdisplay_changes.logs = /*logs*/ ctx[4];
+    			if (dirty[0] & /*logs*/ 128) logsdisplay_changes.logs = /*logs*/ ctx[7];
     			logsdisplay.$set(logsdisplay_changes);
     		},
     		i: function intro(local) {
@@ -30516,14 +30753,14 @@ var app = (function () {
     		block,
     		id: create_if_block_2.name,
     		type: "if",
-    		source: "(717:3) {#if isWsConencted || logs.length}",
+    		source: "(882:3) {#if isWsConencted || logs.length}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (721:3) {#if !isWsConencted && !logs.length }
+    // (886:3) {#if !isWsConencted && !logs.length }
     function create_if_block(ctx) {
     	let div;
     	let img;
@@ -30557,14 +30794,14 @@ var app = (function () {
     			attr_dev(img, "alt", "background image");
     			set_style(img, "max-width", "300px");
     			attr_dev(img, "class", "svelte-5a1cop");
-    			add_location(img, file, 722, 5, 19498);
+    			add_location(img, file, 887, 5, 24808);
     			attr_dev(br, "class", "svelte-5a1cop");
-    			add_location(br, file, 722, 88, 19581);
+    			add_location(br, file, 887, 88, 24891);
     			set_style(h1, "margin-bottom", "5px");
     			attr_dev(h1, "class", "svelte-5a1cop");
-    			add_location(h1, file, 723, 5, 19592);
+    			add_location(h1, file, 888, 5, 24902);
     			attr_dev(div, "class", "dashboard-welcome-screen svelte-5a1cop");
-    			add_location(div, file, 721, 4, 19454);
+    			add_location(div, file, 886, 4, 24764);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30599,14 +30836,14 @@ var app = (function () {
     		block,
     		id: create_if_block.name,
     		type: "if",
-    		source: "(721:3) {#if !isWsConencted && !logs.length }",
+    		source: "(886:3) {#if !isWsConencted && !logs.length }",
     		ctx
     	});
 
     	return block;
     }
 
-    // (727:5) {:else}
+    // (892:5) {:else}
     function create_else_block(ctx) {
     	let div;
 
@@ -30616,7 +30853,7 @@ var app = (function () {
     			div.textContent = "Enter central system websocket url.";
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-5a1cop");
-    			add_location(div, file, 727, 6, 19731);
+    			add_location(div, file, 892, 6, 25041);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
@@ -30631,14 +30868,14 @@ var app = (function () {
     		block,
     		id: create_else_block.name,
     		type: "else",
-    		source: "(727:5) {:else}",
+    		source: "(892:5) {:else}",
     		ctx
     	});
 
     	return block;
     }
 
-    // (725:5) {#if wsUrl}
+    // (890:5) {#if wsUrl}
     function create_if_block_1(ctx) {
     	let div;
     	let t;
@@ -30646,17 +30883,17 @@ var app = (function () {
     	const block = {
     		c: function create() {
     			div = element("div");
-    			t = text(/*wsChargerUrl*/ ctx[6]);
+    			t = text(/*wsChargerUrl*/ ctx[8]);
     			set_style(div, "margin-top", "0");
     			attr_dev(div, "class", "svelte-5a1cop");
-    			add_location(div, file, 725, 6, 19664);
+    			add_location(div, file, 890, 6, 24974);
     		},
     		m: function mount(target, anchor) {
     			insert_dev(target, div, anchor);
     			append_dev(div, t);
     		},
     		p: function update(ctx, dirty) {
-    			if (dirty[0] & /*wsChargerUrl*/ 64) set_data_dev(t, /*wsChargerUrl*/ ctx[6]);
+    			if (dirty[0] & /*wsChargerUrl*/ 256) set_data_dev(t, /*wsChargerUrl*/ ctx[8]);
     		},
     		d: function destroy(detaching) {
     			if (detaching) detach_dev(div);
@@ -30667,7 +30904,90 @@ var app = (function () {
     		block,
     		id: create_if_block_1.name,
     		type: "if",
-    		source: "(725:5) {#if wsUrl}",
+    		source: "(890:5) {#if wsUrl}",
+    		ctx
+    	});
+
+    	return block;
+    }
+
+    // (901:2) {#each connectorsStateData as connector, i}
+    function create_each_block(ctx) {
+    	let div1;
+    	let div0;
+    	let t0;
+    	let t1_value = /*connector*/ ctx[80].id + "";
+    	let t1;
+    	let t2;
+    	let t3;
+    	let switch_1;
+    	let current;
+
+    	function change_handler(...args) {
+    		return /*change_handler*/ ctx[38](/*connector*/ ctx[80], ...args);
+    	}
+
+    	switch_1 = new Switch({
+    			props: {
+    				checked: /*connector*/ ctx[80].isEVConnected,
+    				onColor: "#215ef4"
+    			},
+    			$$inline: true
+    		});
+
+    	switch_1.$on("change", change_handler);
+
+    	const block = {
+    		c: function create() {
+    			div1 = element("div");
+    			div0 = element("div");
+    			t0 = text("EV Connected (CON ");
+    			t1 = text(t1_value);
+    			t2 = text(")");
+    			t3 = space();
+    			create_component(switch_1.$$.fragment);
+    			attr_dev(div0, "class", "svelte-5a1cop");
+    			add_location(div0, file, 902, 4, 25288);
+    			attr_dev(div1, "class", "ev-connect-switch svelte-5a1cop");
+    			add_location(div1, file, 901, 3, 25252);
+    		},
+    		m: function mount(target, anchor) {
+    			insert_dev(target, div1, anchor);
+    			append_dev(div1, div0);
+    			append_dev(div0, t0);
+    			append_dev(div0, t1);
+    			append_dev(div0, t2);
+    			append_dev(div1, t3);
+    			mount_component(switch_1, div1, null);
+    			current = true;
+    		},
+    		p: function update(new_ctx, dirty) {
+    			ctx = new_ctx;
+    			if ((!current || dirty[0] & /*connectorsStateData*/ 16) && t1_value !== (t1_value = /*connector*/ ctx[80].id + "")) set_data_dev(t1, t1_value);
+    			const switch_1_changes = {};
+    			if (dirty[0] & /*connectorsStateData*/ 16) switch_1_changes.checked = /*connector*/ ctx[80].isEVConnected;
+    			switch_1.$set(switch_1_changes);
+    		},
+    		i: function intro(local) {
+    			if (current) return;
+    			transition_in(switch_1.$$.fragment, local);
+    			current = true;
+    		},
+    		o: function outro(local) {
+    			transition_out(switch_1.$$.fragment, local);
+    			current = false;
+    		},
+    		d: function destroy(detaching) {
+    			if (detaching) detach_dev(div1);
+    			destroy_component(switch_1);
+    		}
+    	};
+
+    	dispatch_dev("SvelteRegisterBlock", {
+    		block,
+    		id: create_each_block.name,
+    		type: "each",
+    		source: "(901:2) {#each connectorsStateData as connector, i}",
     		ctx
     	});
 
@@ -30704,102 +31024,108 @@ var app = (function () {
     	let t11;
     	let t12;
     	let sidebar;
+    	let t13;
     	let div4;
     	let div3;
-    	let t14;
-    	let switch_1;
     	let t15;
-    	let div26;
-    	let div7;
-    	let div5;
-    	let t17;
+    	let switch0;
+    	let t16;
     	let div6;
+    	let div5;
+    	let t18;
+    	let switch1;
+    	let t19;
+    	let div28;
+    	let div9;
+    	let div7;
+    	let t21;
+    	let div8;
     	let button2;
     	let mdsend0;
     	let button2_disabled_value;
-    	let t18;
+    	let t22;
     	let button3;
     	let mdedit0;
     	let button3_disabled_value;
-    	let t19;
+    	let t23;
+    	let div12;
     	let div10;
-    	let div8;
-    	let t21;
-    	let div9;
+    	let t25;
+    	let div11;
     	let button4;
     	let mdsend1;
     	let button4_disabled_value;
-    	let t22;
+    	let t26;
     	let button5;
     	let mdedit1;
     	let button5_disabled_value;
-    	let t23;
+    	let t27;
+    	let div15;
     	let div13;
-    	let div11;
-    	let t25;
-    	let div12;
+    	let t29;
+    	let div14;
     	let button6;
     	let mdsend2;
     	let button6_disabled_value;
-    	let t26;
+    	let t30;
     	let button7;
     	let mdedit2;
     	let button7_disabled_value;
-    	let t27;
+    	let t31;
+    	let div18;
     	let div16;
-    	let div14;
-    	let t29;
-    	let div15;
+    	let t33;
+    	let div17;
     	let button8;
     	let mdsend3;
     	let button8_disabled_value;
-    	let t30;
+    	let t34;
     	let button9;
     	let mdedit3;
     	let button9_disabled_value;
-    	let t31;
+    	let t35;
+    	let div21;
     	let div19;
-    	let div17;
-    	let t33;
-    	let div18;
+    	let t37;
+    	let div20;
     	let button10;
     	let mdsend4;
     	let button10_disabled_value;
-    	let t34;
+    	let t38;
     	let button11;
     	let mdedit4;
     	let button11_disabled_value;
-    	let t35;
+    	let t39;
+    	let div24;
     	let div22;
-    	let div20;
-    	let t37;
-    	let div21;
+    	let t41;
+    	let div23;
     	let button12;
     	let mdsend5;
     	let button12_disabled_value;
-    	let t38;
+    	let t42;
     	let button13;
     	let mdedit5;
     	let button13_disabled_value;
-    	let t39;
+    	let t43;
+    	let div27;
     	let div25;
-    	let div23;
-    	let t41;
-    	let div24;
+    	let t45;
+    	let div26;
     	let button14;
     	let mdsend6;
     	let button14_disabled_value;
-    	let t42;
+    	let t46;
     	let button15;
     	let mdedit6;
     	let button15_disabled_value;
-    	let t43;
-    	let div27;
+    	let t47;
+    	let div29;
     	let textarea;
     	let textarea_readonly_value;
-    	let t44;
+    	let t48;
     	let button16;
-    	let t45;
+    	let t49;
     	let button16_disabled_value;
     	let current;
     	let mounted;
@@ -30808,18 +31134,39 @@ var app = (function () {
     	chargersettingsmodal = new ChargerSettingsModal({ $$inline: true });
     	connectorstatuses = new ConnectorStatuses({ $$inline: true });
     	mdsettings = new MdSettings({ $$inline: true });
-    	let if_block0 = (/*isWsConencted*/ ctx[2] || /*logs*/ ctx[4].length) && create_if_block_2(ctx);
-    	let if_block1 = !/*isWsConencted*/ ctx[2] && !/*logs*/ ctx[4].length && create_if_block(ctx);
+    	let if_block0 = (/*isWsConencted*/ ctx[2] || /*logs*/ ctx[7].length) && create_if_block_2(ctx);
+    	let if_block1 = !/*isWsConencted*/ ctx[2] && !/*logs*/ ctx[7].length && create_if_block(ctx);
+    	let each_value = /*connectorsStateData*/ ctx[4];
+    	validate_each_argument(each_value);
+    	let each_blocks = [];
 
-    	switch_1 = new Switch({
+    	for (let i = 0; i < each_value.length; i += 1) {
+    		each_blocks[i] = create_each_block(get_each_context(ctx, each_value, i));
+    	}
+
+    	const out = i => transition_out(each_blocks[i], 1, 1, () => {
+    		each_blocks[i] = null;
+    	});
+
+    	switch0 = new Switch({
     			props: {
-    				checked: /*connector1State*/ ctx[5].isEVConnected,
+    				checked: /*isDcChargerData*/ ctx[5],
     				onColor: "#215ef4"
     			},
     			$$inline: true
     		});
 
-    	switch_1.$on("change", /*handleEVConnectionSwitch*/ ctx[27]);
+    	switch0.$on("change", /*handleDcModeToggle*/ ctx[29]);
+
+    	switch1 = new Switch({
+    			props: {
+    				checked: /*rejectTxnEnabledData*/ ctx[6],
+    				onColor: "#215ef4"
+    			},
+    			$$inline: true
+    		});
+
+    	switch1.$on("change", /*handleRejectTxnEnabledToggle*/ ctx[30]);
     	mdsend0 = new MdSend({ $$inline: true });
     	mdedit0 = new MdEdit({ $$inline: true });
     	mdsend1 = new MdSend({ $$inline: true });
@@ -30867,226 +31214,242 @@ var app = (function () {
     			if (if_block1) if_block1.c();
     			t12 = space();
     			sidebar = element("sidebar");
+
+    			for (let i = 0; i < each_blocks.length; i += 1) {
+    				each_blocks[i].c();
+    			}
+
+    			t13 = space();
     			div4 = element("div");
     			div3 = element("div");
-    			div3.textContent = "EV Connected (CON 1)";
-    			t14 = space();
-    			create_component(switch_1.$$.fragment);
+    			div3.textContent = "DC Mode";
     			t15 = space();
-    			div26 = element("div");
-    			div7 = element("div");
-    			div5 = element("div");
-    			div5.textContent = "StartTransaction";
-    			t17 = space();
+    			create_component(switch0.$$.fragment);
+    			t16 = space();
     			div6 = element("div");
+    			div5 = element("div");
+    			div5.textContent = "Reject Start TXN";
+    			t18 = space();
+    			create_component(switch1.$$.fragment);
+    			t19 = space();
+    			div28 = element("div");
+    			div9 = element("div");
+    			div7 = element("div");
+    			div7.textContent = "StartTransaction";
+    			t21 = space();
+    			div8 = element("div");
     			button2 = element("button");
     			create_component(mdsend0.$$.fragment);
-    			t18 = space();
+    			t22 = space();
     			button3 = element("button");
     			create_component(mdedit0.$$.fragment);
-    			t19 = space();
+    			t23 = space();
+    			div12 = element("div");
     			div10 = element("div");
-    			div8 = element("div");
-    			div8.textContent = "MeterValues";
-    			t21 = space();
-    			div9 = element("div");
+    			div10.textContent = "MeterValues";
+    			t25 = space();
+    			div11 = element("div");
     			button4 = element("button");
     			create_component(mdsend1.$$.fragment);
-    			t22 = space();
+    			t26 = space();
     			button5 = element("button");
     			create_component(mdedit1.$$.fragment);
-    			t23 = space();
+    			t27 = space();
+    			div15 = element("div");
     			div13 = element("div");
-    			div11 = element("div");
-    			div11.textContent = "StopTransaction";
-    			t25 = space();
-    			div12 = element("div");
+    			div13.textContent = "StopTransaction";
+    			t29 = space();
+    			div14 = element("div");
     			button6 = element("button");
     			create_component(mdsend2.$$.fragment);
-    			t26 = space();
+    			t30 = space();
     			button7 = element("button");
     			create_component(mdedit2.$$.fragment);
-    			t27 = space();
+    			t31 = space();
+    			div18 = element("div");
     			div16 = element("div");
-    			div14 = element("div");
-    			div14.textContent = "StatusNotification";
-    			t29 = space();
-    			div15 = element("div");
+    			div16.textContent = "StatusNotification";
+    			t33 = space();
+    			div17 = element("div");
     			button8 = element("button");
     			create_component(mdsend3.$$.fragment);
-    			t30 = space();
+    			t34 = space();
     			button9 = element("button");
     			create_component(mdedit3.$$.fragment);
-    			t31 = space();
+    			t35 = space();
+    			div21 = element("div");
     			div19 = element("div");
-    			div17 = element("div");
-    			div17.textContent = "Authorize";
-    			t33 = space();
-    			div18 = element("div");
+    			div19.textContent = "Authorize";
+    			t37 = space();
+    			div20 = element("div");
     			button10 = element("button");
     			create_component(mdsend4.$$.fragment);
-    			t34 = space();
+    			t38 = space();
     			button11 = element("button");
     			create_component(mdedit4.$$.fragment);
-    			t35 = space();
+    			t39 = space();
+    			div24 = element("div");
     			div22 = element("div");
-    			div20 = element("div");
-    			div20.textContent = "BootNotification";
-    			t37 = space();
-    			div21 = element("div");
+    			div22.textContent = "BootNotification";
+    			t41 = space();
+    			div23 = element("div");
     			button12 = element("button");
     			create_component(mdsend5.$$.fragment);
-    			t38 = space();
+    			t42 = space();
     			button13 = element("button");
     			create_component(mdedit5.$$.fragment);
-    			t39 = space();
-    			div25 = element("div");
-    			div23 = element("div");
-    			div23.textContent = "HeartBeat";
-    			t41 = space();
-    			div24 = element("div");
-    			button14 = element("button");
-    			create_component(mdsend6.$$.fragment);
-    			t42 = space();
-    			button15 = element("button");
-    			create_component(mdedit6.$$.fragment);
     			t43 = space();
     			div27 = element("div");
+    			div25 = element("div");
+    			div25.textContent = "HeartBeat";
+    			t45 = space();
+    			div26 = element("div");
+    			button14 = element("button");
+    			create_component(mdsend6.$$.fragment);
+    			t46 = space();
+    			button15 = element("button");
+    			create_component(mdedit6.$$.fragment);
+    			t47 = space();
+    			div29 = element("div");
     			textarea = element("textarea");
-    			t44 = space();
+    			t48 = space();
     			button16 = element("button");
-    			t45 = text("Send");
+    			t49 = text("Send");
     			attr_dev(input0, "placeholder", "ws://<endpoint>:<port>");
     			input0.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input0, "class", "svelte-5a1cop");
-    			add_location(input0, file, 701, 4, 18692);
+    			add_location(input0, file, 866, 4, 24002);
     			set_style(span, "color", "#fff");
     			set_style(span, "margin-right", "3px");
     			attr_dev(span, "class", "svelte-5a1cop");
-    			add_location(span, file, 702, 4, 18814);
+    			add_location(span, file, 867, 4, 24124);
     			set_style(input1, "flex", "0 auto");
     			attr_dev(input1, "placeholder", "00001");
     			input1.readOnly = /*isWsConencted*/ ctx[2];
     			attr_dev(input1, "class", "svelte-5a1cop");
-    			add_location(input1, file, 703, 4, 18890);
+    			add_location(input1, file, 868, 4, 24200);
     			attr_dev(button0, "class", "btn-primary svelte-5a1cop");
-    			add_location(button0, file, 704, 4, 19028);
+    			add_location(button0, file, 869, 4, 24338);
     			attr_dev(form, "class", "ws-link-bar svelte-5a1cop");
-    			add_location(form, file, 700, 3, 18621);
+    			add_location(form, file, 865, 3, 23931);
     			attr_dev(div0, "class", "header-left svelte-5a1cop");
-    			add_location(div0, file, 699, 2, 18592);
+    			add_location(div0, file, 864, 2, 23902);
     			attr_dev(button1, "class", "icon no-btn-style svelte-5a1cop");
-    			add_location(button1, file, 709, 3, 19178);
+    			add_location(button1, file, 874, 3, 24488);
     			attr_dev(div1, "class", "header-right svelte-5a1cop");
-    			add_location(div1, file, 707, 2, 19123);
+    			add_location(div1, file, 872, 2, 24433);
     			attr_dev(header, "class", "svelte-5a1cop");
-    			add_location(header, file, 698, 1, 18581);
+    			add_location(header, file, 863, 1, 23891);
     			attr_dev(div2, "class", "content-wrapper svelte-5a1cop");
-    			add_location(div2, file, 715, 2, 19299);
+    			add_location(div2, file, 880, 2, 24609);
     			attr_dev(section, "class", "svelte-5a1cop");
-    			add_location(section, file, 714, 1, 19287);
+    			add_location(section, file, 879, 1, 24597);
     			attr_dev(div3, "class", "svelte-5a1cop");
-    			add_location(div3, file, 736, 3, 19930);
+    			add_location(div3, file, 908, 3, 25526);
     			attr_dev(div4, "class", "ev-connect-switch svelte-5a1cop");
-    			add_location(div4, file, 735, 2, 19895);
-    			attr_dev(div5, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div5, file, 742, 4, 20152);
+    			add_location(div4, file, 907, 2, 25491);
+    			attr_dev(div5, "class", "svelte-5a1cop");
+    			add_location(div5, file, 912, 3, 25679);
+    			attr_dev(div6, "class", "ev-connect-switch svelte-5a1cop");
+    			add_location(div6, file, 911, 2, 25644);
+    			attr_dev(div7, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div7, file, 918, 4, 25892);
     			button2.disabled = button2_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button2, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button2, file, 744, 5, 20251);
+    			add_location(button2, file, 920, 5, 25991);
     			button3.disabled = button3_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button3, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button3, file, 745, 5, 20380);
-    			attr_dev(div6, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div6, file, 743, 4, 20211);
-    			attr_dev(div7, "class", "payload-item svelte-5a1cop");
-    			add_location(div7, file, 741, 3, 20121);
-    			attr_dev(div8, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div8, file, 749, 4, 20587);
+    			add_location(button3, file, 921, 5, 26120);
+    			attr_dev(div8, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div8, file, 919, 4, 25951);
+    			attr_dev(div9, "class", "payload-item svelte-5a1cop");
+    			add_location(div9, file, 917, 3, 25861);
+    			attr_dev(div10, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div10, file, 925, 4, 26327);
     			button4.disabled = button4_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button4, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button4, file, 751, 5, 20681);
+    			add_location(button4, file, 927, 5, 26421);
     			button5.disabled = button5_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button5, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button5, file, 752, 5, 20814);
-    			attr_dev(div9, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div9, file, 750, 4, 20641);
-    			attr_dev(div10, "class", "payload-item svelte-5a1cop");
-    			add_location(div10, file, 748, 3, 20556);
-    			attr_dev(div11, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div11, file, 756, 4, 21025);
+    			add_location(button5, file, 928, 5, 26554);
+    			attr_dev(div11, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div11, file, 926, 4, 26381);
+    			attr_dev(div12, "class", "payload-item svelte-5a1cop");
+    			add_location(div12, file, 924, 3, 26296);
+    			attr_dev(div13, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div13, file, 932, 4, 26786);
     			button6.disabled = button6_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button6, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button6, file, 758, 5, 21123);
+    			add_location(button6, file, 934, 5, 26884);
     			button7.disabled = button7_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button7, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button7, file, 759, 5, 21251);
-    			attr_dev(div12, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div12, file, 757, 4, 21083);
-    			attr_dev(div13, "class", "payload-item svelte-5a1cop");
-    			add_location(div13, file, 755, 3, 20994);
-    			attr_dev(div14, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div14, file, 763, 4, 21457);
+    			add_location(button7, file, 935, 5, 27012);
+    			attr_dev(div14, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div14, file, 933, 4, 26844);
+    			attr_dev(div15, "class", "payload-item svelte-5a1cop");
+    			add_location(div15, file, 931, 3, 26755);
+    			attr_dev(div16, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div16, file, 939, 4, 27218);
     			button8.disabled = button8_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button8, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button8, file, 765, 5, 21558);
+    			add_location(button8, file, 941, 5, 27319);
     			button9.disabled = button9_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button9, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button9, file, 766, 5, 21691);
-    			attr_dev(div15, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div15, file, 764, 4, 21518);
-    			attr_dev(div16, "class", "payload-item svelte-5a1cop");
-    			add_location(div16, file, 762, 3, 21426);
-    			attr_dev(div17, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div17, file, 770, 4, 21902);
+    			add_location(button9, file, 942, 5, 27452);
+    			attr_dev(div17, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div17, file, 940, 4, 27279);
+    			attr_dev(div18, "class", "payload-item svelte-5a1cop");
+    			add_location(div18, file, 938, 3, 27187);
+    			attr_dev(div19, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div19, file, 946, 4, 27663);
     			button10.disabled = button10_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button10, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button10, file, 772, 5, 21994);
+    			add_location(button10, file, 948, 5, 27755);
     			button11.disabled = button11_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button11, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button11, file, 773, 5, 22120);
-    			attr_dev(div18, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div18, file, 771, 4, 21954);
-    			attr_dev(div19, "class", "payload-item svelte-5a1cop");
-    			add_location(div19, file, 769, 3, 21871);
-    			attr_dev(div20, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div20, file, 777, 4, 22324);
+    			add_location(button11, file, 949, 5, 27881);
+    			attr_dev(div20, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div20, file, 947, 4, 27715);
+    			attr_dev(div21, "class", "payload-item svelte-5a1cop");
+    			add_location(div21, file, 945, 3, 27632);
+    			attr_dev(div22, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div22, file, 953, 4, 28085);
     			button12.disabled = button12_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button12, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button12, file, 779, 5, 22423);
+    			add_location(button12, file, 955, 5, 28184);
     			button13.disabled = button13_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button13, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button13, file, 780, 5, 22549);
-    			attr_dev(div21, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div21, file, 778, 4, 22383);
-    			attr_dev(div22, "class", "payload-item svelte-5a1cop");
-    			add_location(div22, file, 776, 3, 22293);
-    			attr_dev(div23, "class", "payload-item-title svelte-5a1cop");
-    			add_location(div23, file, 784, 4, 22753);
+    			add_location(button13, file, 956, 5, 28310);
+    			attr_dev(div23, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div23, file, 954, 4, 28144);
+    			attr_dev(div24, "class", "payload-item svelte-5a1cop");
+    			add_location(div24, file, 952, 3, 28054);
+    			attr_dev(div25, "class", "payload-item-title svelte-5a1cop");
+    			add_location(div25, file, 960, 4, 28514);
     			button14.disabled = button14_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button14, "class", "btn-icon-md btn-outline-primary svelte-5a1cop");
-    			add_location(button14, file, 786, 5, 22845);
+    			add_location(button14, file, 962, 5, 28606);
     			button15.disabled = button15_disabled_value = !/*isWsConencted*/ ctx[2];
     			attr_dev(button15, "class", "btn-icon-md btn-outline-secondary svelte-5a1cop");
-    			add_location(button15, file, 787, 5, 22976);
-    			attr_dev(div24, "class", "payload-item-actions svelte-5a1cop");
-    			add_location(div24, file, 785, 4, 22805);
-    			attr_dev(div25, "class", "payload-item svelte-5a1cop");
-    			add_location(div25, file, 783, 3, 22722);
-    			attr_dev(div26, "class", "payload-list-wrapper svelte-5a1cop");
-    			add_location(div26, file, 740, 2, 20083);
+    			add_location(button15, file, 963, 5, 28737);
+    			attr_dev(div26, "class", "payload-item-actions svelte-5a1cop");
+    			add_location(div26, file, 961, 4, 28566);
+    			attr_dev(div27, "class", "payload-item svelte-5a1cop");
+    			add_location(div27, file, 959, 3, 28483);
+    			attr_dev(div28, "class", "payload-list-wrapper svelte-5a1cop");
+    			add_location(div28, file, 916, 2, 25823);
     			attr_dev(textarea, "class", "send-input svelte-5a1cop");
     			textarea.readOnly = textarea_readonly_value = !/*isWsConencted*/ ctx[2];
-    			add_location(textarea, file, 794, 3, 23208);
+    			add_location(textarea, file, 970, 3, 28969);
     			attr_dev(button16, "class", "btn-outline-primary svelte-5a1cop");
     			button16.disabled = button16_disabled_value = !/*isWsConencted*/ ctx[2] || !/*sendInputValue*/ ctx[3];
-    			add_location(button16, file, 795, 3, 23306);
-    			attr_dev(div27, "class", "custom-payload-input svelte-5a1cop");
-    			add_location(div27, file, 793, 2, 23170);
+    			add_location(button16, file, 971, 3, 29067);
+    			attr_dev(div29, "class", "custom-payload-input svelte-5a1cop");
+    			add_location(div29, file, 969, 2, 28931);
     			attr_dev(sidebar, "class", "ws-actions-sidebar svelte-5a1cop");
-    			add_location(sidebar, file, 733, 1, 19853);
+    			add_location(sidebar, file, 898, 1, 25163);
     			attr_dev(main, "class", "svelte-5a1cop");
-    			add_location(main, file, 696, 0, 18547);
+    			add_location(main, file, 861, 0, 23857);
     		},
     		l: function claim(nodes) {
     			throw new Error("options.hydrate only works if the component was compiled with the `hydratable: true` option");
@@ -31123,114 +31486,125 @@ var app = (function () {
     			if (if_block1) if_block1.m(div2, null);
     			append_dev(main, t12);
     			append_dev(main, sidebar);
+
+    			for (let i = 0; i < each_blocks.length; i += 1) {
+    				each_blocks[i].m(sidebar, null);
+    			}
+
+    			append_dev(sidebar, t13);
     			append_dev(sidebar, div4);
     			append_dev(div4, div3);
-    			append_dev(div4, t14);
-    			mount_component(switch_1, div4, null);
-    			append_dev(sidebar, t15);
-    			append_dev(sidebar, div26);
-    			append_dev(div26, div7);
-    			append_dev(div7, div5);
-    			append_dev(div7, t17);
-    			append_dev(div7, div6);
-    			append_dev(div6, button2);
-    			mount_component(mdsend0, button2, null);
+    			append_dev(div4, t15);
+    			mount_component(switch0, div4, null);
+    			append_dev(sidebar, t16);
+    			append_dev(sidebar, div6);
+    			append_dev(div6, div5);
     			append_dev(div6, t18);
-    			append_dev(div6, button3);
+    			mount_component(switch1, div6, null);
+    			append_dev(sidebar, t19);
+    			append_dev(sidebar, div28);
+    			append_dev(div28, div9);
+    			append_dev(div9, div7);
+    			append_dev(div9, t21);
+    			append_dev(div9, div8);
+    			append_dev(div8, button2);
+    			mount_component(mdsend0, button2, null);
+    			append_dev(div8, t22);
+    			append_dev(div8, button3);
     			mount_component(mdedit0, button3, null);
-    			append_dev(div26, t19);
-    			append_dev(div26, div10);
-    			append_dev(div10, div8);
-    			append_dev(div10, t21);
-    			append_dev(div10, div9);
-    			append_dev(div9, button4);
+    			append_dev(div28, t23);
+    			append_dev(div28, div12);
+    			append_dev(div12, div10);
+    			append_dev(div12, t25);
+    			append_dev(div12, div11);
+    			append_dev(div11, button4);
     			mount_component(mdsend1, button4, null);
-    			append_dev(div9, t22);
-    			append_dev(div9, button5);
+    			append_dev(div11, t26);
+    			append_dev(div11, button5);
     			mount_component(mdedit1, button5, null);
-    			append_dev(div26, t23);
-    			append_dev(div26, div13);
-    			append_dev(div13, div11);
-    			append_dev(div13, t25);
-    			append_dev(div13, div12);
-    			append_dev(div12, button6);
+    			append_dev(div28, t27);
+    			append_dev(div28, div15);
+    			append_dev(div15, div13);
+    			append_dev(div15, t29);
+    			append_dev(div15, div14);
+    			append_dev(div14, button6);
     			mount_component(mdsend2, button6, null);
-    			append_dev(div12, t26);
-    			append_dev(div12, button7);
+    			append_dev(div14, t30);
+    			append_dev(div14, button7);
     			mount_component(mdedit2, button7, null);
-    			append_dev(div26, t27);
-    			append_dev(div26, div16);
-    			append_dev(div16, div14);
-    			append_dev(div16, t29);
-    			append_dev(div16, div15);
-    			append_dev(div15, button8);
+    			append_dev(div28, t31);
+    			append_dev(div28, div18);
+    			append_dev(div18, div16);
+    			append_dev(div18, t33);
+    			append_dev(div18, div17);
+    			append_dev(div17, button8);
     			mount_component(mdsend3, button8, null);
-    			append_dev(div15, t30);
-    			append_dev(div15, button9);
+    			append_dev(div17, t34);
+    			append_dev(div17, button9);
     			mount_component(mdedit3, button9, null);
-    			append_dev(div26, t31);
-    			append_dev(div26, div19);
-    			append_dev(div19, div17);
-    			append_dev(div19, t33);
-    			append_dev(div19, div18);
-    			append_dev(div18, button10);
+    			append_dev(div28, t35);
+    			append_dev(div28, div21);
+    			append_dev(div21, div19);
+    			append_dev(div21, t37);
+    			append_dev(div21, div20);
+    			append_dev(div20, button10);
     			mount_component(mdsend4, button10, null);
-    			append_dev(div18, t34);
-    			append_dev(div18, button11);
+    			append_dev(div20, t38);
+    			append_dev(div20, button11);
     			mount_component(mdedit4, button11, null);
-    			append_dev(div26, t35);
-    			append_dev(div26, div22);
-    			append_dev(div22, div20);
-    			append_dev(div22, t37);
-    			append_dev(div22, div21);
-    			append_dev(div21, button12);
+    			append_dev(div28, t39);
+    			append_dev(div28, div24);
+    			append_dev(div24, div22);
+    			append_dev(div24, t41);
+    			append_dev(div24, div23);
+    			append_dev(div23, button12);
     			mount_component(mdsend5, button12, null);
-    			append_dev(div21, t38);
-    			append_dev(div21, button13);
+    			append_dev(div23, t42);
+    			append_dev(div23, button13);
     			mount_component(mdedit5, button13, null);
-    			append_dev(div26, t39);
-    			append_dev(div26, div25);
-    			append_dev(div25, div23);
-    			append_dev(div25, t41);
-    			append_dev(div25, div24);
-    			append_dev(div24, button14);
+    			append_dev(div28, t43);
+    			append_dev(div28, div27);
+    			append_dev(div27, div25);
+    			append_dev(div27, t45);
+    			append_dev(div27, div26);
+    			append_dev(div26, button14);
     			mount_component(mdsend6, button14, null);
-    			append_dev(div24, t42);
-    			append_dev(div24, button15);
+    			append_dev(div26, t46);
+    			append_dev(div26, button15);
     			mount_component(mdedit6, button15, null);
-    			append_dev(sidebar, t43);
-    			append_dev(sidebar, div27);
-    			append_dev(div27, textarea);
+    			append_dev(sidebar, t47);
+    			append_dev(sidebar, div29);
+    			append_dev(div29, textarea);
     			set_input_value(textarea, /*sendInputValue*/ ctx[3]);
-    			append_dev(div27, t44);
-    			append_dev(div27, button16);
-    			append_dev(button16, t45);
+    			append_dev(div29, t48);
+    			append_dev(div29, button16);
+    			append_dev(button16, t49);
     			current = true;
 
     			if (!mounted) {
     				dispose = [
-    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[30]),
-    					listen_dev(input0, "input", /*handleWsUrlChange*/ ctx[25], false, false, false),
-    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[31]),
-    					listen_dev(input1, "input", /*handleChargerNameChange*/ ctx[26], false, false, false),
-    					listen_dev(form, "submit", prevent_default(/*handleSubmit*/ ctx[22]), false, true, false),
-    					listen_dev(button1, "click", /*showModal*/ ctx[24], false, false, false),
-    					listen_dev(button2, "click", /*sendStartTxRequest*/ ctx[18], false, false, false),
-    					listen_dev(button3, "click", /*click_handler*/ ctx[32], false, false, false),
-    					listen_dev(button4, "click", /*sendMeterValuesRequest*/ ctx[21], false, false, false),
-    					listen_dev(button5, "click", /*click_handler_1*/ ctx[33], false, false, false),
-    					listen_dev(button6, "click", /*sendStopTxRequest*/ ctx[19], false, false, false),
-    					listen_dev(button7, "click", /*click_handler_2*/ ctx[34], false, false, false),
-    					listen_dev(button8, "click", /*sendStatusNotifRequest*/ ctx[20], false, false, false),
-    					listen_dev(button9, "click", /*click_handler_3*/ ctx[35], false, false, false),
-    					listen_dev(button10, "click", /*sendAuthRequest*/ ctx[17], false, false, false),
-    					listen_dev(button11, "click", /*click_handler_4*/ ctx[36], false, false, false),
-    					listen_dev(button12, "click", /*sendBootRequest*/ ctx[16], false, false, false),
-    					listen_dev(button13, "click", /*click_handler_5*/ ctx[37], false, false, false),
-    					listen_dev(button14, "click", /*sendHeartbeatRequest*/ ctx[15], false, false, false),
-    					listen_dev(button15, "click", /*click_handler_6*/ ctx[38], false, false, false),
-    					listen_dev(textarea, "input", /*textarea_input_handler*/ ctx[39]),
-    					listen_dev(button16, "click", /*sendMessage*/ ctx[23], false, false, false)
+    					listen_dev(input0, "input", /*input0_input_handler*/ ctx[36]),
+    					listen_dev(input0, "input", /*handleWsUrlChange*/ ctx[27], false, false, false),
+    					listen_dev(input1, "input", /*input1_input_handler*/ ctx[37]),
+    					listen_dev(input1, "input", /*handleChargerNameChange*/ ctx[28], false, false, false),
+    					listen_dev(form, "submit", prevent_default(/*handleSubmit*/ ctx[24]), false, true, false),
+    					listen_dev(button1, "click", /*showModal*/ ctx[26], false, false, false),
+    					listen_dev(button2, "click", /*sendStartTxRequest*/ ctx[20], false, false, false),
+    					listen_dev(button3, "click", /*click_handler*/ ctx[39], false, false, false),
+    					listen_dev(button4, "click", /*sendMeterValuesRequest*/ ctx[23], false, false, false),
+    					listen_dev(button5, "click", /*click_handler_1*/ ctx[40], false, false, false),
+    					listen_dev(button6, "click", /*sendStopTxRequest*/ ctx[21], false, false, false),
+    					listen_dev(button7, "click", /*click_handler_2*/ ctx[41], false, false, false),
+    					listen_dev(button8, "click", /*sendStatusNotifRequest*/ ctx[22], false, false, false),
+    					listen_dev(button9, "click", /*click_handler_3*/ ctx[42], false, false, false),
+    					listen_dev(button10, "click", /*sendAuthRequest*/ ctx[19], false, false, false),
+    					listen_dev(button11, "click", /*click_handler_4*/ ctx[43], false, false, false),
+    					listen_dev(button12, "click", /*sendBootRequest*/ ctx[18], false, false, false),
+    					listen_dev(button13, "click", /*click_handler_5*/ ctx[44], false, false, false),
+    					listen_dev(button14, "click", /*sendHeartbeatRequest*/ ctx[17], false, false, false),
+    					listen_dev(button15, "click", /*click_handler_6*/ ctx[45], false, false, false),
+    					listen_dev(textarea, "input", /*textarea_input_handler*/ ctx[46]),
+    					listen_dev(button16, "click", /*sendMessage*/ ctx[25], false, false, false)
     				];
 
     				mounted = true;
@@ -31259,11 +31633,11 @@ var app = (function () {
 
     			if ((!current || dirty[0] & /*isWsConencted*/ 4) && t7_value !== (t7_value = (/*isWsConencted*/ ctx[2] ? 'Close' : 'Open') + "")) set_data_dev(t7, t7_value);
 
-    			if (/*isWsConencted*/ ctx[2] || /*logs*/ ctx[4].length) {
+    			if (/*isWsConencted*/ ctx[2] || /*logs*/ ctx[7].length) {
     				if (if_block0) {
     					if_block0.p(ctx, dirty);
 
-    					if (dirty[0] & /*isWsConencted, logs*/ 20) {
+    					if (dirty[0] & /*isWsConencted, logs*/ 132) {
     						transition_in(if_block0, 1);
     					}
     				} else {
@@ -31282,7 +31656,7 @@ var app = (function () {
     				check_outros();
     			}
 
-    			if (!/*isWsConencted*/ ctx[2] && !/*logs*/ ctx[4].length) {
+    			if (!/*isWsConencted*/ ctx[2] && !/*logs*/ ctx[7].length) {
     				if (if_block1) {
     					if_block1.p(ctx, dirty);
     				} else {
@@ -31295,9 +31669,40 @@ var app = (function () {
     				if_block1 = null;
     			}
 
-    			const switch_1_changes = {};
-    			if (dirty[0] & /*connector1State*/ 32) switch_1_changes.checked = /*connector1State*/ ctx[5].isEVConnected;
-    			switch_1.$set(switch_1_changes);
+    			if (dirty[0] & /*connectorsStateData*/ 16 | dirty[1] & /*handleEVConnectionSwitch*/ 1) {
+    				each_value = /*connectorsStateData*/ ctx[4];
+    				validate_each_argument(each_value);
+    				let i;
+
+    				for (i = 0; i < each_value.length; i += 1) {
+    					const child_ctx = get_each_context(ctx, each_value, i);
+
+    					if (each_blocks[i]) {
+    						each_blocks[i].p(child_ctx, dirty);
+    						transition_in(each_blocks[i], 1);
+    					} else {
+    						each_blocks[i] = create_each_block(child_ctx);
+    						each_blocks[i].c();
+    						transition_in(each_blocks[i], 1);
+    						each_blocks[i].m(sidebar, t13);
+    					}
+    				}
+
+    				group_outros();
+
+    				for (i = each_value.length; i < each_blocks.length; i += 1) {
+    					out(i);
+    				}
+
+    				check_outros();
+    			}
+
+    			const switch0_changes = {};
+    			if (dirty[0] & /*isDcChargerData*/ 32) switch0_changes.checked = /*isDcChargerData*/ ctx[5];
+    			switch0.$set(switch0_changes);
+    			const switch1_changes = {};
+    			if (dirty[0] & /*rejectTxnEnabledData*/ 64) switch1_changes.checked = /*rejectTxnEnabledData*/ ctx[6];
+    			switch1.$set(switch1_changes);
 
     			if (!current || dirty[0] & /*isWsConencted*/ 4 && button2_disabled_value !== (button2_disabled_value = !/*isWsConencted*/ ctx[2])) {
     				prop_dev(button2, "disabled", button2_disabled_value);
@@ -31373,7 +31778,13 @@ var app = (function () {
     			transition_in(connectorstatuses.$$.fragment, local);
     			transition_in(mdsettings.$$.fragment, local);
     			transition_in(if_block0);
-    			transition_in(switch_1.$$.fragment, local);
+
+    			for (let i = 0; i < each_value.length; i += 1) {
+    				transition_in(each_blocks[i]);
+    			}
+
+    			transition_in(switch0.$$.fragment, local);
+    			transition_in(switch1.$$.fragment, local);
     			transition_in(mdsend0.$$.fragment, local);
     			transition_in(mdedit0.$$.fragment, local);
     			transition_in(mdsend1.$$.fragment, local);
@@ -31395,7 +31806,14 @@ var app = (function () {
     			transition_out(connectorstatuses.$$.fragment, local);
     			transition_out(mdsettings.$$.fragment, local);
     			transition_out(if_block0);
-    			transition_out(switch_1.$$.fragment, local);
+    			each_blocks = each_blocks.filter(Boolean);
+
+    			for (let i = 0; i < each_blocks.length; i += 1) {
+    				transition_out(each_blocks[i]);
+    			}
+
+    			transition_out(switch0.$$.fragment, local);
+    			transition_out(switch1.$$.fragment, local);
     			transition_out(mdsend0.$$.fragment, local);
     			transition_out(mdedit0.$$.fragment, local);
     			transition_out(mdsend1.$$.fragment, local);
@@ -31420,7 +31838,9 @@ var app = (function () {
     			destroy_component(mdsettings);
     			if (if_block0) if_block0.d();
     			if (if_block1) if_block1.d();
-    			destroy_component(switch_1);
+    			destroy_each(each_blocks, detaching);
+    			destroy_component(switch0);
+    			destroy_component(switch1);
     			destroy_component(mdsend0);
     			destroy_component(mdedit0);
     			destroy_component(mdsend1);
@@ -31467,7 +31887,10 @@ var app = (function () {
     	let allMessages;
     	let chargerStateData;
     	let connectorsStateData;
+    	let isDcChargerData;
+    	let rejectTxnEnabledData;
     	let activeTransactionsData;
+    	let remoteTransactionRequestsData;
     	let logs = [];
     	let lastMsgSentTime;
 
@@ -31475,8 +31898,20 @@ var app = (function () {
     		cpInfoData = value;
     	});
 
+    	const unsubscribeRemoteTrxReq = remoteTransactionRequests.subscribe(value => {
+    		$$invalidate(35, remoteTransactionRequestsData = value);
+    	});
+
     	const unsubscribeCpConfigs = cpConfigs.subscribe(value => {
-    		$$invalidate(28, cpConfigsData = value);
+    		$$invalidate(33, cpConfigsData = value);
+    	});
+
+    	const unsubscribeIsDcCharger = isDcCharger.subscribe(value => {
+    		$$invalidate(5, isDcChargerData = value);
+    	});
+
+    	const unsubscriberejectTxnEnabled = rejectTxnEnabled.subscribe(value => {
+    		$$invalidate(6, rejectTxnEnabledData = value);
     	});
 
     	const unsubscribeMessages = messages.subscribe(value => {
@@ -31488,11 +31923,11 @@ var app = (function () {
     	});
 
     	const unsubscribeConnectorsState = connectorsState.subscribe(value => {
-    		$$invalidate(29, connectorsStateData = value);
+    		$$invalidate(4, connectorsStateData = value);
     	});
 
     	const unsubscribeActiveTx = activeTransactions.subscribe(value => {
-    		activeTransactionsData = value;
+    		$$invalidate(34, activeTransactionsData = value);
     	});
 
     	let socket;
@@ -31526,13 +31961,13 @@ var app = (function () {
     			timestamp: new Date().toLocaleString()
     		};
 
-    		$$invalidate(4, logs = [newLogEntry, ...logs]);
+    		$$invalidate(7, logs = [newLogEntry, ...logs]);
     		return newLogEntry;
     	};
 
     	const updateLog = data => {
     		const logIndex = logs.findIndex(log => log.id === data.id);
-    		$$invalidate(4, logs[logIndex] = data, logs);
+    		$$invalidate(7, logs[logIndex] = data, logs);
     	};
 
     	const sendMsg = msg => {
@@ -31595,8 +32030,8 @@ var app = (function () {
     		return cpOperations.statusNotification(data);
     	};
 
-    	const getMeterValuesPayload = data => {
-    		return cpOperations.meterValues(data);
+    	const getMeterValuesPayload = (data, isDcCharger) => {
+    		return cpOperations.meterValues(data, isDcCharger);
     	};
 
     	const sendHeartbeatRequest = data => {
@@ -31624,7 +32059,7 @@ var app = (function () {
     	};
 
     	const sendMeterValuesRequest = data => {
-    		sendMsg(getMeterValuesPayload(data));
+    		sendMsg(getMeterValuesPayload(data, isDcChargerData));
     	};
 
     	const sendErrorMessage = id => {
@@ -31726,7 +32161,10 @@ var app = (function () {
     		if (heartBeatInterval) heartBeatInterval.function.reset(newInterval);
     	};
 
-    	const handleEvConnectedAfterTxStart = (connectorId, txId) => {
+    	const handleRemoteRequest = remoteTxRequest => {
+    		const idTag = remoteTxRequest.idTag;
+    		const connectorId = remoteTxRequest.connectorId;
+
     		// Step 1 Post Preparing and Pre Charging Status
     		const preChargingStatuses = ["SuspendedEV", "SuspendedEVSE"];
 
@@ -31739,9 +32177,27 @@ var app = (function () {
 
     		updateConnectorStateAndSendStatus(statusData);
 
-    		// Step 3 Final Charging Status
+    		// Step 2 Final Charging Status
     		updateConnectorStateAndSendStatus({ connectorId, status: "Charging" });
 
+    		// Step 3 Send start tx request
+    		const meterStart = 0;
+
+    		sendStartTxRequest({ connectorId, idTag, meterStart });
+
+    		// Step 4 Remove tx from queue
+    		remoteTransactionRequests.update(requests => {
+    			return requests.filter(req => req.connectorId !== connectorId);
+    		});
+    	};
+
+    	const getConnectorState = id => {
+    		return connectorsStateData.find(connector => {
+    			return connector.id === id;
+    		});
+    	};
+
+    	const startSendingMeterValues = txId => {
     		// Step 4 Start Sending Meter Values
     		const activeTx = activeTransactionsData.find(activeTx => {
     			return activeTx.id === txId;
@@ -31749,14 +32205,48 @@ var app = (function () {
 
     		const meterValuesTimer = new Timer(() => {
     				const secondsPassed = ((new Date().getTime() - activeTx.startTime) / 1000).toFixed();
-    				const whValue = secondsPassed * 20;
-    				lastKwhValue = whValue;
+    				const chargerCapacity = cpConfigsData.Capacity ?? 30;
+    				const initialEVSoc = cpConfigsData.InitialSoc ?? 1;
+    				const EVCapacity = cpConfigsData.EVLoad ?? 30;
+    				const perSecondCapacity = Math.ceil(chargerCapacity * 1000 / 3600);
+    				const whDelivered = secondsPassed * perSecondCapacity;
+    				const EVLoadWh = EVCapacity * 1000;
+    				const socValue = Math.ceil(whDelivered / EVLoadWh * 100) + initialEVSoc;
+    				lastKwhValue = whDelivered;
 
-    				sendMeterValuesRequest({
-    					connectorId,
-    					kwh: lastKwhValue,
-    					transactionId: txId
-    				});
+    				/* 
+     * On EV Fully Charged
+     * Send SuspendedEV status to CPO
+     * Stop sending meter values
+     */
+    				if (socValue >= 99 && isDcChargerData) {
+    					// Sending last meter values
+    					sendMeterValuesRequest({
+    						connectorId: activeTx.connectorId,
+    						kwh: lastKwhValue,
+    						transactionId: txId,
+    						socValue: "99"
+    					});
+
+    					updateConnectorStateAndSendStatus({ connectorId, status: "SuspendedEV" });
+
+    					intervalFunctions.forEach(intervalObj => {
+    						if (intervalObj.id === `meterValues-${txId}`) {
+    							try {
+    								intervalObj.function.stop();
+    							} catch(error) {
+    								clearTimeout(intervalObj.function);
+    							}
+    						}
+    					});
+    				} else {
+    					sendMeterValuesRequest({
+    						connectorId: activeTx.connectorId,
+    						kwh: lastKwhValue,
+    						transactionId: txId,
+    						socValue: Math.floor(socValue).toString()
+    					});
+    				}
     			},
     		cpConfigsData.MeterValueSampleInterval * 1000);
 
@@ -31768,16 +32258,14 @@ var app = (function () {
     		});
     	};
 
-    	const getConnectorState = id => {
-    		return connectorsStateData.find(connector => {
-    			return connector.id === id;
-    		});
-    	};
-
     	const handleMsgFromCentralSystem = (msg, receviedMsgLogData) => {
+    		console.log(receviedMsgLogData, "recieved msg form central system");
+
     		try {
     			const receivedMsg = JSON.parse(msg);
     			const receivedMsgType = receivedMsg[0];
+    			console.log(receivedMsg, "recived message");
+    			console.log(receivedMsgType, "recived message type");
 
     			/*
      * Message Types
@@ -31789,6 +32277,7 @@ var app = (function () {
     				const receivedMsgPayload = receivedMsg[3];
     				const receivedMsgName = receivedMsg[2];
     				const { isValid, errorMsg } = validateMessage(`${receivedMsgName}Request`, receivedMsgPayload);
+    				console.log(isValid, errorMsg, "isvalid error msg");
 
     				if (isValid) {
     					const replyToId = receivedMsg[1];
@@ -31807,16 +32296,25 @@ var app = (function () {
 
     						// Send Confirmation
     						const responseData = {
-    							status: isConnectorAvailable ? "Accepted" : "Rejected"
+    							status: isConnectorAvailable && !rejectTxnEnabledData
+    							? "Accepted"
+    							: "Rejected"
     						};
 
     						sendMsg(cpOperations.remoteStartTransactionConf(replyToId, responseData));
 
     						// Send StartTransaction call
     						if (isConnectorAvailable) {
-    							const idTag = receivedMsgPayload.idTag;
-    							const meterStart = 0;
-    							sendStartTxRequest({ connectorId, idTag, meterStart });
+    							remoteTransactionRequests.update(value => {
+    								const data = {
+    									connectorId,
+    									idTag: receivedMsgPayload.idTag
+    								};
+
+    								return [...value, data];
+    							});
+
+    							updateConnectorStateAndSendStatus({ connectorId, status: "Preparing" });
     						}
     					}
 
@@ -31857,9 +32355,88 @@ var app = (function () {
     							sendMsg(cpOperations.changeConfigurationConf(replyToId, { status: "Accepted" }));
     						}
     					}
+
+    					if (receivedMsgName === 'Reset') {
+    						const resetType = receivedMsgPayload.type;
+
+    						sendMsg(cpOperations.resetConf(replyToId, {
+    							status: resetType === "Soft" ? "Accepted" : "Rejected"
+    						}));
+    					}
+
+    					if (receivedMsgName === 'UnlockConnector') {
+    						const connectorId = receivedMsgPayload.connectorId;
+    						const connector = getConnectorState(connectorId);
+    						const activeTranaction = activeTransactionsData.find(tx => tx.connectorId === connectorId);
+
+    						if (activeTranaction) {
+    							handleTxStop(activeTranaction, 'UnlockCommand');
+    						}
+
+    						sendMsg(cpOperations.unlockConnectorConf(replyToId, {
+    							status: connector ? "Unlocked" : "UnlockFailed"
+    						}));
+    					}
+
+    					if (receivedMsgName == "SetChargingProfile") {
+    						const connectorId = receivedMsgPayload.connectorId || 1;
+    						const csChargingProfiles = receivedMsgPayload.csChargingProfiles;
+
+    						// Basic validation: check that required fields exist
+    						// let status = "Accepted";
+    						// Add more validation as needed (for example, OCPP spec compliance)
+    						// Optionally, store the profile (e.g., in a store or a variable)
+    						// Example: You could have a `chargingProfiles` store/array/object per connector
+    						// chargingProfiles[connectorId] = csChargingProfiles;
+    						$$invalidate(32, activeChargingProfiles[connectorId] = csChargingProfiles, activeChargingProfiles);
+
+    						// Reply to CSMS
+    						sendMsg(cpOperations.setChargingProfileConf(replyToId, { status: "Accepted" }));
+
+    						// Log the event for UI or debugging
+    						log({
+    							type: "info",
+    							from: "charger",
+    							message: `SetChargingProfile received for connector ${connectorId}: ${JSON.stringify(csChargingProfiles, null, '\t')}`,
+    							is_ocpp_msg: true
+    						});
+    					}
+
+    					if (receivedMsgName === 'TriggerMessage') {
+    						const { requestedMessage, connectorId } = receivedMsgPayload;
+
+    						if (requestedMessage === "StatusNotification") {
+    							sendMsg(cpOperations.triggerMessageConf(replyToId, { status: "Accepted" }));
+
+    							if (connectorId) {
+    								const connector = connectorsStateData.find(connector => connector.id === connectorId);
+
+    								sendStatusNotifRequest({
+    									connectorId: connector.id,
+    									status: connector.status
+    								});
+    							} else {
+    								// send charger status
+    								sendStatusNotifRequest({
+    									connectorId: 0,
+    									status: chargerStateData.status
+    								});
+
+    								// send all connectors status
+    								connectorsStateData.find(connector => {
+    									sendStatusNotifRequest({
+    										connectorId: connector.id,
+    										status: connector.status
+    									});
+    								});
+    							}
+    						} else {
+    							sendMsg(cpOperations.triggerMessageConf(replyToId, { status: "Rejected" }));
+    						}
+    					}
     				} else {
     					receviedMsgLogData.errorMsg = errorMsg;
-    					updateLog(logData);
+    					updateLog(receviedMsgLogData);
     				}
     			} else if (receivedMsgType == 3) {
     				const receivedMsgId = receivedMsg[1];
@@ -31923,10 +32500,7 @@ var app = (function () {
     							const txId = receivedMsgPayload.transactionId;
 
     							if (status === "Accepted") {
-    								// Step 1 Preparing status
-    								updateConnectorStateAndSendStatus({ connectorId, status: "Preparing" });
-
-    								// Step 2 Create tx entry
+    								// Step 1 Create tx entry
     								activeTransactions.update(value => {
     									const data = {
     										connectorId,
@@ -31937,26 +32511,7 @@ var app = (function () {
     									return [...value, data];
     								});
 
-    								const connectorState = getConnectorState(connectorId);
-
-    								if (connectorState.isEVConnected) {
-    									handleEvConnectedAfterTxStart(connectorId, txId);
-    								} else {
-    									const evConnectionTimer = setTimeout(
-    										() => {
-    											
-    										},
-    										cpConfigsData.ConnectionTimeOut * 1000
-    									); //handleEvConnectTimeout();
-    									// Yet to understand the charger behaviour 
-    									//handleEvConnectTimeout();
-    									// Yet to understand the charger behaviour 
-
-    									intervalFunctions.push({
-    										id: "connectionTimeOut",
-    										function: evConnectionTimer
-    									});
-    								}
+    								startSendingMeterValues(txId);
     							}
     						}
 
@@ -32078,7 +32633,7 @@ var app = (function () {
     		meterValuesIntervalFunc?.function.stop();
 
     		// Step 3 send stopTransaction call
-    		const meterStop = lastKwhValue + 80;
+    		const meterStop = lastKwhValue ? lastKwhValue + 80 : 0;
 
     		sendStopTxRequest({ meterStop, txId, reason });
     		lastKwhValue = 0;
@@ -32088,6 +32643,16 @@ var app = (function () {
     			connectorId: transcation.connectorId,
     			status: "Finishing"
     		});
+    	};
+
+    	const handleDcModeToggle = event => {
+    		const isDcModeOn = event.detail.checked;
+    		isDcCharger.set(isDcModeOn);
+    	};
+
+    	const handleRejectTxnEnabledToggle = event => {
+    		const rejectTxnEnabledOn = event.detail.checked;
+    		rejectTxnEnabled.set(rejectTxnEnabledOn);
     	};
 
     	const handleEVConnectionSwitch = (event, connectorId = 1) => {
@@ -32115,19 +32680,18 @@ var app = (function () {
     				updateConnectorStateAndSendStatus({ connectorId, status: "Preparing" });
     			}
 
-    			const activeTx = activeTransactionsData.find(tx => {
+    			const remoteTxRequest = remoteTransactionRequestsData.find(tx => {
     				return tx.connectorId === connectorId;
     			});
 
-    			if (activeTx) {
-    				handleEvConnectedAfterTxStart(connectorId, activeTx.id);
-    				clearConnectionTimeOut();
+    			if (remoteTxRequest) {
+    				handleRemoteRequest(remoteTxRequest);
+
+    				// clearConnectionTimeOut();
     				return;
     			}
-
-    			startConnectionTimeOut(connectorId);
     		} else {
-    			clearConnectionTimeOut();
+    			clearConnectionTimeOut(); // startConnectionTimeOut(connectorId);
     			updateConnectorStateAndSendStatus({ connectorId, status: "Available" });
 
     			const activeTx = activeTransactionsData.find(tx => {
@@ -32140,6 +32704,7 @@ var app = (function () {
     		}
     	};
 
+    	console.log("@@@@@ Helloo");
     	const writable_props = ['wsUrl', 'chargerName', 'isWsConencted', 'sendInputValue'];
 
     	Object_1.keys($$props).forEach(key => {
@@ -32156,8 +32721,9 @@ var app = (function () {
     		$$invalidate(1, chargerName);
     	}
 
+    	const change_handler = (connector, event) => handleEVConnectionSwitch(event, connector.id);
     	const click_handler = () => setSendInputValue(getStartTxPayload());
-    	const click_handler_1 = () => setSendInputValue(getMeterValuesPayload());
+    	const click_handler_1 = () => setSendInputValue(getMeterValuesPayload(null, isDcChargerData));
     	const click_handler_2 = () => setSendInputValue(getStopTxPayload());
     	const click_handler_3 = () => setSendInputValue(getStatusNotifPayload());
     	const click_handler_4 = () => setSendInputValue(getAuthPayload());
@@ -32191,6 +32757,10 @@ var app = (function () {
     		chargerState,
     		connectorsState,
     		activeTransactions,
+    		isDcCharger,
+    		remoteTransactionRequests,
+    		rejectTxnEnabled,
+    		activeChargingProfiles,
     		MdSend,
     		MdEdit,
     		ChargerSettingsModal,
@@ -32208,12 +32778,18 @@ var app = (function () {
     		allMessages,
     		chargerStateData,
     		connectorsStateData,
+    		isDcChargerData,
+    		rejectTxnEnabledData,
     		activeTransactionsData,
+    		remoteTransactionRequestsData,
     		logs,
     		lastMsgSentTime,
     		chargerPrefixText,
     		unsubscribe,
+    		unsubscribeRemoteTrxReq,
     		unsubscribeCpConfigs,
+    		unsubscribeIsDcCharger,
+    		unsubscriberejectTxnEnabled,
     		unsubscribeMessages,
     		unsubscribeChargerState,
     		unsubscribeConnectorsState,
@@ -32244,8 +32820,9 @@ var app = (function () {
     		handleSubmit,
     		startHeartBeatInterval,
     		handleHeartbeatChange,
-    		handleEvConnectedAfterTxStart,
+    		handleRemoteRequest,
     		getConnectorState,
+    		startSendingMeterValues,
     		handleMsgFromCentralSystem,
     		sendMessage,
     		showModal,
@@ -32256,6 +32833,8 @@ var app = (function () {
     		startConnectionTimeOut,
     		clearConnectionTimeOut,
     		handleTxStop,
+    		handleDcModeToggle,
+    		handleRejectTxnEnabledToggle,
     		handleEVConnectionSwitch,
     		connector1State,
     		wsChargerUrl
@@ -32267,18 +32846,21 @@ var app = (function () {
     		if ('isWsConencted' in $$props) $$invalidate(2, isWsConencted = $$props.isWsConencted);
     		if ('sendInputValue' in $$props) $$invalidate(3, sendInputValue = $$props.sendInputValue);
     		if ('cpInfoData' in $$props) cpInfoData = $$props.cpInfoData;
-    		if ('cpConfigsData' in $$props) $$invalidate(28, cpConfigsData = $$props.cpConfigsData);
+    		if ('cpConfigsData' in $$props) $$invalidate(33, cpConfigsData = $$props.cpConfigsData);
     		if ('allMessages' in $$props) allMessages = $$props.allMessages;
     		if ('chargerStateData' in $$props) chargerStateData = $$props.chargerStateData;
-    		if ('connectorsStateData' in $$props) $$invalidate(29, connectorsStateData = $$props.connectorsStateData);
-    		if ('activeTransactionsData' in $$props) activeTransactionsData = $$props.activeTransactionsData;
-    		if ('logs' in $$props) $$invalidate(4, logs = $$props.logs);
+    		if ('connectorsStateData' in $$props) $$invalidate(4, connectorsStateData = $$props.connectorsStateData);
+    		if ('isDcChargerData' in $$props) $$invalidate(5, isDcChargerData = $$props.isDcChargerData);
+    		if ('rejectTxnEnabledData' in $$props) $$invalidate(6, rejectTxnEnabledData = $$props.rejectTxnEnabledData);
+    		if ('activeTransactionsData' in $$props) $$invalidate(34, activeTransactionsData = $$props.activeTransactionsData);
+    		if ('remoteTransactionRequestsData' in $$props) $$invalidate(35, remoteTransactionRequestsData = $$props.remoteTransactionRequestsData);
+    		if ('logs' in $$props) $$invalidate(7, logs = $$props.logs);
     		if ('lastMsgSentTime' in $$props) lastMsgSentTime = $$props.lastMsgSentTime;
     		if ('socket' in $$props) socket = $$props.socket;
     		if ('lastKwhValue' in $$props) lastKwhValue = $$props.lastKwhValue;
     		if ('intervalFunctions' in $$props) intervalFunctions = $$props.intervalFunctions;
-    		if ('connector1State' in $$props) $$invalidate(5, connector1State = $$props.connector1State);
-    		if ('wsChargerUrl' in $$props) $$invalidate(6, wsChargerUrl = $$props.wsChargerUrl);
+    		if ('connector1State' in $$props) connector1State = $$props.connector1State;
+    		if ('wsChargerUrl' in $$props) $$invalidate(8, wsChargerUrl = $$props.wsChargerUrl);
     	};
 
     	if ($$props && "$$inject" in $$props) {
@@ -32286,12 +32868,18 @@ var app = (function () {
     	}
 
     	$$self.$$.update = () => {
-    		if ($$self.$$.dirty[0] & /*cpConfigsData*/ 268435456) {
+    		if ($$self.$$.dirty[1] & /*cpConfigsData*/ 4) {
     			handleHeartbeatChange(cpConfigsData.HeartbeatInterval);
     		}
 
-    		if ($$self.$$.dirty[0] & /*isWsConencted*/ 4) {
+    		if ($$self.$$.dirty[0] & /*isDcChargerData, rejectTxnEnabledData, isWsConencted*/ 100 | $$self.$$.dirty[1] & /*activeTransactionsData, remoteTransactionRequestsData, activeChargingProfiles*/ 26) {
     			{
+    				console.log("isDC", isDcChargerData);
+    				console.log("RejectTxn", rejectTxnEnabledData);
+    				console.log("active txn data", activeTransactionsData);
+    				console.log("remote txn data", remoteTransactionRequestsData);
+    				console.log("activeChargingProfiles", activeChargingProfiles);
+
     				if (!isWsConencted) {
     					clearIntervalFunctions();
     				}
@@ -32299,13 +32887,13 @@ var app = (function () {
     		}
 
     		if ($$self.$$.dirty[0] & /*wsUrl, chargerName*/ 3) {
-    			$$invalidate(6, wsChargerUrl = `${wsUrl}/${chargerPrefixText}${chargerName}`);
+    			$$invalidate(8, wsChargerUrl = `${wsUrl}/${chargerPrefixText}${chargerName}`);
     		}
 
-    		if ($$self.$$.dirty[0] & /*connectorsStateData*/ 536870912) {
-    			$$invalidate(5, connector1State = connectorsStateData.find(connector => {
+    		if ($$self.$$.dirty[0] & /*connectorsStateData*/ 16) {
+    			connector1State = connectorsStateData.find(connector => {
     				return connector.id === 1;
-    			}));
+    			});
     		}
     	};
 
@@ -32314,8 +32902,10 @@ var app = (function () {
     		chargerName,
     		isWsConencted,
     		sendInputValue,
+    		connectorsStateData,
+    		isDcChargerData,
+    		rejectTxnEnabledData,
     		logs,
-    		connector1State,
     		wsChargerUrl,
     		setSendInputValue,
     		getHeartbeatPayload,
@@ -32337,11 +32927,16 @@ var app = (function () {
     		showModal,
     		handleWsUrlChange,
     		handleChargerNameChange,
+    		handleDcModeToggle,
+    		handleRejectTxnEnabledToggle,
     		handleEVConnectionSwitch,
+    		activeChargingProfiles,
     		cpConfigsData,
-    		connectorsStateData,
+    		activeTransactionsData,
+    		remoteTransactionRequestsData,
     		input0_input_handler,
     		input1_input_handler,
+    		change_handler,
     		click_handler,
     		click_handler_1,
     		click_handler_2,

@@ -1,4 +1,5 @@
 import { nanoid } from "nanoid";
+import { activeChargingProfiles } from "./store"; // where we stored it
 
 const mockStartTxData = {
   connectorId: 1,
@@ -45,8 +46,36 @@ export const cpOperations = {
   },
   meterValues: (data, isDcCharger) => {
     const id = nanoid();
+    let limitWatt = 3182; // default
+    const connectorId = data?.connectorId || 1;
+    console.log(activeChargingProfiles, "active chargig profile in metervalue");
+    
+    // Apply profile limit if exists
+    if (activeChargingProfiles[connectorId]?.chargingSchedule?.chargingSchedulePeriod?.length) {
+        // Take first period’s limit
+        const profileLimit = activeChargingProfiles[connectorId].chargingSchedule.chargingSchedulePeriod[0].limit;
+        if (profileLimit) {
+            if (!isDcCharger){
+              let cpConfigsStr = localStorage.getItem('cpConfigs');
+              let cpConfigs = JSON.parse(cpConfigsStr);
 
-    const sampledValue =  [
+              console.log(cpConfigs, "cpconfig ==============");
+              
+              let voltage = cpConfigs.Voltage;
+              console.log(voltage, "volatage")
+              limitWatt = profileLimit * voltage
+              limitWatt = Math.round(limitWatt)
+              console.log(limitWatt, "limit watt");
+              
+            }else{
+              limitWatt = profileLimit;
+            }
+          }
+          if (profileLimit === 0){
+            limitWatt = profileLimit;
+        }
+    }
+    const sampledValue = [
       {
         value: "231.00",
         context: "Sample.Periodic",
@@ -64,7 +93,7 @@ export const cpOperations = {
         unit: "A",
       },
       {
-        value: "3182",
+        value: `${limitWatt}`,
         context: "Sample.Periodic",
         format: "Raw",
         measurand: "Power.Active.Import",
@@ -85,7 +114,7 @@ export const cpOperations = {
         measurand: "Current.Offered",
         unit: "A",
       }
-    ]
+    ];
     
     if(isDcCharger){
       const socSample = { "value": data?.socValue, "context": "Sample.Periodic", "format": "Raw", "measurand": "SoC", "unit": "A" };
@@ -170,6 +199,9 @@ export const cpOperations = {
     return [3, id, { status: data.status }];
   },
   unlockConnectorConf: (id, data) => {
+    return [3, id, { status: data.status }];
+  },
+  setChargingProfileConf: (id, data) => {
     return [3, id, { status: data.status }];
   },
 };
