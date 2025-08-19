@@ -70,6 +70,9 @@ import { add_styles } from 'svelte/internal';
                 <label for="Capacity">Charger Capacity (kWh)</label>
                 <input min="1"  type="number" placeholder="Default value 30" bind:value={$cpConfigs.Capacity} on:input={handleInputChange} name="Capacity" />
 
+                <label for="Voltage">Connector Voltage (V)</label>
+                <input min="1"  type="number" placeholder="Default value 231" bind:value={$cpConfigs.Voltage} on:input={handleInputChange} name="Voltage" />
+
                 <h4>EV Configurations</h4>
                 <label for="EVLoad">Battery Capacity (kWh)</label>
                 <input min="1"  type="number" placeholder="Default value 30" bind:value={$cpConfigs.EVLoad} on:input={handleInputChange} name="EVLoad" />
